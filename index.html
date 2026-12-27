@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>$DUST — Just ape your dust</title>
+<meta name="description" content="$DUST, Dust Globe. Just ape your dust. Launching on Pump.fun on Solana." />
+<link rel="canonical" href="https://test.is-a.dev/" />
+<meta property="og:title" content="$DUST — Just ape your dust" />
+<meta property="og:description" content="$DUST, Dust Globe. Just ape your dust. Launching on Pump.fun on Solana." />
+<meta property="og:url" content="https://test.is-a.dev/" />
+<meta property="og:image" content="https://test.is-a.dev/dust-globe-4k.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<style>
+  :root{
+    --accent:#8ff5c8;
+    --text:#d9e6df;
+    --muted:#7d9188;
+    --chip:#12201a;
+    --line:#22332b;
+    --mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:#020a07;overflow:hidden}
+  body{font-family:var(--mono);color:var(--text);font-size:13px;line-height:1.35;
+    letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased}
+  button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
+  button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+  #stars{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:#020a07}
+  #bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;background:transparent}
+  .ui{position:fixed;inset:0;z-index:1;pointer-events:none}
+  .ui .blend{mix-blend-mode:plus-lighter}
+
+  .brand{position:absolute;top:24px;left:24px;display:flex;gap:14px;align-items:center}
+  .brand-logo{width:40px;height:40px;flex:none;display:block;border-radius:50%;
+    box-shadow:0 0 18px rgba(80,240,170,.22)}
+  .brand-name{font-size:20px;line-height:1;color:#fff;letter-spacing:.06em}
+  .brand-sub{font-size:11px;color:var(--muted);margin-top:5px;text-transform:none;letter-spacing:.01em}
+  .counter{position:absolute;top:24px;right:24px;width:44px;height:44px;border-radius:50%;
+    border:1px solid var(--line);background:#0a0a0a;display:grid;place-items:center;
+    font-size:14px;color:#fff;mix-blend-mode:plus-lighter}
+  .chain-pill{position:absolute;top:36px;right:78px;font-size:11px;color:var(--muted);mix-blend-mode:plus-lighter}
+  .mobile-actions{display:none;position:absolute;top:84px;left:24px;right:24px;gap:8px;pointer-events:auto}
+  .mobile-actions .btn{min-height:36px;font-size:10px;padding:7px 6px}
+
+  .tags{position:absolute;top:120px;left:24px;width:320px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;
+    padding:9px;border-radius:22px;
+    background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
+    -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+    border:1px solid rgba(255,255,255,.32);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.14),0 12px 34px rgba(0,0,0,.35)}
+  .chip{position:relative;border-radius:15px;padding:7px 9px;
+    background:linear-gradient(135deg,rgba(80,240,170,.30),rgba(30,160,110,.20));
+    -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);
+    border:1px solid rgba(255,255,255,.34);font-size:11px;color:#fff;cursor:pointer;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -2px 6px rgba(0,0,0,.18),0 4px 12px rgba(0,0,0,.25);
+    transition:transform .3s,border-color .3s,filter .3s}
+  .chip:nth-child(3n){background:linear-gradient(135deg,rgba(110,245,210,.30),rgba(40,190,140,.20))}
+  .chip:nth-child(3n+1){background:linear-gradient(135deg,rgba(150,255,190,.30),rgba(40,190,120,.20))}
+  .chip:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.75);filter:brightness(1.18)}
+  .chip.active{background:linear-gradient(135deg,rgba(235,255,245,.92),rgba(170,245,205,.7));color:#0a1a12;border-color:#fff}
+
+  .list{position:absolute;top:250px;left:24px;bottom:0;width:320px;overflow-y:auto;
+    padding-bottom:40px;pointer-events:auto;scrollbar-width:none}
+  .list::-webkit-scrollbar{display:none}
+  .card{padding:18px 0;border-top:1px solid var(--line)}
+  .card:last-child{border-bottom:1px solid var(--line)}
+  .card-label{font-size:11px;color:var(--muted);margin-bottom:9px}
+  .meta{display:flex;justify-content:space-between;gap:16px;font-size:12px}
+  .meta>div{white-space:pre-line}
+  .meta .r{text-align:right;color:var(--muted)}
+  .big{font-size:18px;color:#fff;line-height:1.2;letter-spacing:-.01em}
+  .change{color:var(--accent)}
+  .down{color:#d99c9c}
+  .track{height:2px;background:#2a2a2a;margin:10px 0 7px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--accent);width:68%;transition:width .8s ease}
+  .rows{display:grid;gap:5px;font-size:11px}
+  .row{display:flex;justify-content:space-between;gap:10px}
+  .row span:last-child{color:var(--muted)}
+  .actions{display:grid;gap:8px;margin-top:4px}
+  .btn{width:100%;min-height:40px;padding:9px 12px;border-radius:15px;
+    background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 45%,rgba(255,255,255,.18));
+    -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+    border:1px solid rgba(255,255,255,.38);font-size:11px;color:#fff;cursor:pointer;
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.6),inset 0 -2px 6px rgba(0,0,0,.18),0 10px 26px rgba(0,0,0,.32);
+    transition:filter .3s,border-color .3s,transform .3s}
+  .btn:hover{filter:brightness(1.22);border-color:rgba(255,255,255,.75);transform:translateY(-2px)}
+  .btn.small{min-height:34px;padding:6px 12px;width:auto;border-radius:12px}
+  .spin-dock{position:fixed;right:24px;bottom:24px;z-index:6;pointer-events:auto;padding:7px;border-radius:99px;
+    background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));
+    -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+    border:1px solid rgba(255,255,255,.34);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.4)}
+  .spin-dock .btn{width:auto;min-width:160px;border-radius:99px;padding:11px 18px;
+    background:linear-gradient(135deg,rgba(80,240,170,.40),rgba(20,150,100,.30));
+    border-color:rgba(255,255,255,.45)}
+  .mobile-actions{padding:7px;border-radius:99px;
+    background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));
+    -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
+    border:1px solid rgba(255,255,255,.34);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.4)}
+
+  .about{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:380px;
+    mix-blend-mode:normal}
+  .about section+section{margin-top:2.2em}
+  .about h2{font-size:13px;font-weight:400;color:var(--accent);margin:0 0 1em}
+  .about p{font-size:13px;line-height:1.35;margin:0 0 1em;text-align:justify;color:var(--text)}
+  .about .lines{font-size:12px;line-height:1.6;color:var(--muted)}
+  .about .lines b{color:var(--text);font-weight:400}
+  .about .lede{font-size:15px;line-height:1.45;color:#fff;text-align:left;margin-bottom:1.2em}
+
+  .venom-stage{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+    width:320px;height:140px;z-index:6;pointer-events:auto;display:flex;
+    align-items:center;justify-content:center;touch-action:pan-y}
+  .venom-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #venomGL{z-index:1} #venomOverlay{z-index:3}
+  .buy-fixed{position:relative;z-index:2;pointer-events:auto;height:56px;padding:0 38px;
+    border:0;border-radius:9999px;background:transparent;color:#fff;
+    font-size:12px;letter-spacing:.14em;font-weight:600;cursor:pointer;white-space:nowrap;
+    text-shadow:0 1px 2px rgba(0,0,0,.9);-webkit-tap-highlight-color:transparent;outline:none}
+  .buy-fixed:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:4px}
+  .buy-fixed.goo-fallback{border-radius:9999px;
+    background:linear-gradient(180deg,#0d5a3b,#062e21 45%,#1f8f5f);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px rgba(0,0,0,.6)}
+  .toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-16px);z-index:20;
+    padding:11px 20px;border-radius:99px;font-size:11px;letter-spacing:.06em;color:#fff;
+    background:linear-gradient(135deg,rgba(40,52,78,.10),rgba(12,18,32,.08));
+    -webkit-backdrop-filter:blur(22px) saturate(160%);
+    backdrop-filter:blur(22px) saturate(160%);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 26px rgba(90,245,175,.10);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(max-width:1100px){ .about{right:24px;width:320px} .chain-pill{display:none} }
+  @media(max-width:760px){
+    .tags,.list{display:none}
+    .mobile-actions{display:flex}
+    .about{left:24px;right:24px;width:auto;top:auto;bottom:100px;transform:none}
+    .about{mix-blend-mode:normal;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.92) 14%,#000 45%);padding-top:38px}
+    .about p{text-align:left}
+    .about section+section{margin-top:1.2em}
+  }
+  @media(prefers-reduced-motion:reduce){ *{transition-duration:.001ms!important} }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="bg"></canvas>
+
+<div class="ui">
+  <div class="brand blend">
+    <img class="brand-logo" src="logo-globe.png" alt="" />
+    <div><div class="brand-name">$DUST</div><div class="brand-sub">Dust globe · motion log</div></div>
+  </div>
+  <div class="chain-pill">SOLANA</div>
+  <div class="counter">01</div>
+  <div class="mobile-actions">
+    <button class="btn" id="copyButtonMobile" type="button">COPY CA</button>
+  </div>
+
+  <div class="tags" id="tags">
+    <button class="chip active" type="button">ALL</button>
+    <button class="chip" type="button">SOLANA</button>
+    <button class="chip" type="button">PUMP.FUN</button>
+    <button class="chip" type="button">DUST</button>
+    <button class="chip" type="button">LIVE</button>
+  </div>
+
+  <div class="list">
+    <div class="card">
+      <div class="card-label">LIVE PRICE</div>
+      <div class="meta"><div><span class="big" id="priceSol">0.00000070</span> SOL</div>
+        <div class="r">USD<br><span id="priceUsd">0.000126</span><br><span id="changePill" class="change">▲ 12.4%</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">MARKET / VOLUME</div>
+      <div class="meta"><div><span class="big" id="marketCap">$42.1K</span><br>MCAP</div>
+        <div class="r"><span id="volume24h">$8.64K</span><br>24H VOL</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">HOLDERS / LIQUIDITY</div>
+      <div class="meta"><div><span id="holders">1,284</span> WALLETS</div><div class="r" id="liquidity">$21.3K</div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">BONDING CURVE</div>
+      <div class="meta"><div id="progressPct">68%</div><div class="r">TO GRADUATION</div></div>
+      <div class="track"><i id="progressFill"></i></div>
+      <div class="rows"><div class="row"><span>DENSITY</span><span id="densityLabel">62%</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-label">CONTRACT · SOLANA</div>
+      <div class="actions"><div style="display:flex;gap:8px;align-items:center">
+        <div id="caValue" style="flex:1;font-size:12px;color:#ddd">DustGb…1111</div>
+        <button class="btn small" id="copyButton" type="button">COPY</button>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="about blend">
+    <section>
+      <h2>[info]</h2>
+      <p class="lede">Everything else is lost or faded.<br>Only dust remains.<br>It’s small, but it’s yours.<br>Ape it. and see what it becomes.</p>
+    </section>
+    <section>
+      <h2>[chain]</h2>
+      <p>Solana — a layer 1. Gas is paid in SOL. Launched on Pump.fun.</p>
+    </section>
+    <section>
+      <h2>[top dust]</h2>
+      <div class="lines" id="holderLines"></div>
+    </section>
+    <section>
+      <h2>[recent]</h2>
+      <div class="lines" id="activityLines"></div>
+    </section>
+  </div>
+</div>
+
+<div class="spin-dock"><button class="btn" id="shakeButton" type="button">SPIN THE GLOBE</button></div>
+
+<div class="venom-stage" id="venomStage">
+  <canvas id="venomGL" aria-hidden="true"></canvas>
+  <canvas id="venomOverlay" aria-hidden="true"></canvas>
+  <button class="buy-fixed" id="buyFixed" type="button">BUY $DUST</button>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
+<script>
+/* CONFIG — edit the contract address and the data endpoint here.
+   No links, no socials: only buttons and copyable text. */
+const CONFIG = {
+  token: { symbol: '$DUST', name: 'Dust Globe',
+    // PLACEHOLDER — replace with the real Pump.fun (Solana SPL) mint address.
+    contractAddress: 'DustGbe1111111111111111111111111111111111111' },
+  chain: { name: 'Solana', cluster: 'mainnet-beta' },
+  links: { buy: 'https://pump.fun/' },
+  data: { endpoint: null, refreshMs: 15000 }
+};
+
+const DEMO_DATA = {
+  priceSol: 0.00000070, priceUsd: 0.000126, changePct: 12.4,
+  marketCapUsd: 42100, volume24hUsd: 8640, holders: 1284,
+  liquidityUsd: 21300, progress: 68, activityScore: 0.62,
+  topHolders: [
+    { address:'0x7a3f…9c21', pct:8.42 }, { address:'0x51d0…be07', pct:6.17 },
+    { address:'0x9e28…41fa', pct:4.85 }, { address:'0x2bc6…d3a4', pct:3.91 },
+    { address:'0xf407…18cc', pct:3.24 }
+  ],
+  recent: [
+    { side:'BUY', address:'0x1f…8a2c', amount:'1,240 $DUST', time:'12s ago' },
+    { side:'BUY', address:'0x9c…04e1', amount:'820 $DUST', time:'41s ago' },
+    { side:'SELL', address:'0x33…b710', amount:'315 $DUST', time:'2m ago' },
+    { side:'BUY', address:'0xb8…f29d', amount:'2,600 $DUST', time:'3m ago' }
+  ]
+};
+
+function normalizeData(raw) {
+  const d = Object.assign({}, DEMO_DATA, raw || {});
+  ['priceSol','priceUsd','changePct','marketCapUsd','volume24hUsd','holders','liquidityUsd']
+    .forEach(k => { d[k] = Number(d[k]) || 0; });
+  d.progress = Math.max(0, Math.min(100, Number(d.progress) || 0));
+  d.activityScore = Math.max(0, Math.min(1, Number(d.activityScore) || 0));
+  d.topHolders = Array.isArray(d.topHolders) ? d.topHolders : DEMO_DATA.topHolders;
+  d.recent = Array.isArray(d.recent) ? d.recent : DEMO_DATA.recent;
+  return d;
+}
+async function fetchData() {
+  if (!CONFIG.data.endpoint) return DEMO_DATA;
+  const res = await fetch(CONFIG.data.endpoint, { cache:'no-store' });
+  if (!res.ok) throw new Error('data ' + res.status);
+  return normalizeData(await res.json());
+}
+
+const $ = (id) => document.getElementById(id);
+const money = n => '$' + new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Milky Way backdrop — painted once, never animated. */
+const starCanvas = $('stars'), starCtx = starCanvas.getContext('2d');
+function paintStars() {
+  const d = Math.min(2, window.devicePixelRatio || 1);
+  const w = innerWidth, h = innerHeight;
+  starCanvas.width = Math.round(w*d); starCanvas.height = Math.round(h*d);
+  starCtx.setTransform(d,0,0,d,0,0);
+  starCtx.fillStyle = '#020a07'; starCtx.fillRect(0,0,w,h);
+  starCtx.save(); starCtx.translate(w*.52,h*.58); starCtx.rotate(-.42);
+  const haze=starCtx.createLinearGradient(0,-h*.3,0,h*.3);
+  haze.addColorStop(0,'rgba(30,70,55,0)');
+  haze.addColorStop(.42,'rgba(60,140,105,.10)');
+  haze.addColorStop(.5,'rgba(225,235,220,.14)');
+  haze.addColorStop(.6,'rgba(65,160,120,.10)');
+  haze.addColorStop(1,'rgba(30,70,55,0)');
+  starCtx.fillStyle=haze; starCtx.fillRect(-w,h*-.3,w*2,h*.6);
+  for (let i=0;i<80;i++) {
+    const x=(Math.random()-.5)*w*1.5, y=(Math.random()-.5)*h*.42;
+    const r=40+Math.random()*190;
+    const tint = Math.random()<.32 ? '110,190,150' : Math.random()<.55 ? '80,170,135' : '225,232,215';
+    const g=starCtx.createRadialGradient(x,y,0,x,y,r);
+    g.addColorStop(0,`rgba(${tint},${.03+Math.random()*.05})`);
+    g.addColorStop(1,`rgba(${tint},0)`);
+    starCtx.fillStyle=g; starCtx.fillRect(x-r,y-r,r*2,r*2);
+  }
+  starCtx.restore();
+  const count = innerWidth < 760 ? 2200 : 5200;
+  for (let i=0;i<count;i++) {
+    const x=Math.random()*w, y=Math.random()*h;
+    const r=Math.random()<.94 ? Math.random()*.55+.2 : Math.random()*1.1+.6;
+    const a=.2+Math.random()*.7;
+    starCtx.fillStyle=`rgba(215,255,235,${a})`;
+    starCtx.beginPath(); starCtx.arc(x,y,r,0,6.283185307); starCtx.fill();
+  }
+  for (let i=0;i<45;i++) {
+    const x=Math.random()*w, y=Math.random()*h, r=.45+Math.random()*.7;
+    const g=starCtx.createRadialGradient(x,y,0,x,y,r*2.2);
+    g.addColorStop(0,'rgba(255,255,255,.75)');
+    g.addColorStop(.3,'rgba(185,255,220,.24)');
+    g.addColorStop(1,'rgba(185,255,220,0)');
+    starCtx.fillStyle=g; starCtx.beginPath(); starCtx.arc(x,y,r*2.2,0,6.283185307); starCtx.fill();
+  }
+}
+paintStars();
+window.addEventListener('resize', paintStars);
+
+function applyData(d) {
+  $('priceSol').textContent = d.priceSol < .001 ? d.priceSol.toFixed(8) : d.priceSol.toFixed(4);
+  $('priceUsd').textContent = d.priceUsd < .01 ? d.priceUsd.toFixed(6) : d.priceUsd.toFixed(4);
+  const cp = $('changePill');
+  cp.textContent = (d.changePct >= 0 ? '▲ ' : '▼ ') + Math.abs(d.changePct).toFixed(1) + '%';
+  cp.classList.toggle('down', d.changePct < 0);
+  $('marketCap').textContent = money(d.marketCapUsd);
+  $('volume24h').textContent = money(d.volume24hUsd);
+  $('holders').textContent = new Intl.NumberFormat('en-US').format(Math.round(d.holders));
+  $('liquidity').textContent = money(d.liquidityUsd);
+  $('progressPct').textContent = d.progress.toFixed(0) + '%';
+  $('progressFill').style.width = d.progress + '%';
+  $('densityLabel').textContent = Math.round(d.activityScore * 100) + '%';
+  $('caValue').textContent = CONFIG.token.contractAddress.slice(0,6) + '…' + CONFIG.token.contractAddress.slice(-4);
+  $('holderLines').innerHTML = d.topHolders.slice(0,5).map((h,i) =>
+    `<div><b>${String(i+1).padStart(2,'0')}</b> &nbsp;${esc(h.address)} &nbsp; ${Number(h.pct).toFixed(2)}%</div>`).join('');
+  $('activityLines').innerHTML = d.recent.slice(0,4).map(a =>
+    `<div>${esc(a.side)} &nbsp;${esc(a.address)} &nbsp; ${esc(a.amount)} &nbsp; ${esc(a.time)}</div>`).join('');
+  if (window.dustGPU) dustGPU.setActivity(d.activityScore);
+}
+async function refresh() { try { applyData(await fetchData()); } catch (e) { console.warn('[$DUST]', e); } }
+
+/* IRIDESCENT MOON GLOBE — a fixed point cloud with crater bowls, bright
+   rims, mottled maria and pastel lavender/cyan/pink light. No simulation. */
+const dustGPU = (() => {
+  if (!window.THREE) { console.warn('[$DUST] three.js unavailable'); return { setActivity(){}, burst(){} }; }
+  const canvas = $('bg');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true, powerPreference:'low-power' }); }
+  catch (e) { console.warn('[$DUST] WebGL unavailable', e); return { setActivity(){}, burst(){} }; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(innerWidth, innerHeight, false);
+  renderer.setClearColor(0x000000, 0);
+
+  const IS_MOBILE = innerWidth < 760;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = IS_MOBILE ? 45000 : 100000;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, .1, 1000);
+  camera.position.set(-.45, 0, 5.6);
+  camera.lookAt(0,0,0);
+  const group = new THREE.Group();
+  group.position.set(IS_MOBILE ? 0 : .05, IS_MOBILE ? .75 : .1, -1);
+  group.rotation.set(-.22, .42, .05);
+  const S = IS_MOBILE ? .55 : 1.1;
+  group.scale.set(S, S, S);
+  scene.add(group);
+
+  // Painted galaxy-moon surface: sweeping blue/pink/orange bands, craters, sparkles.
+  const surface = document.createElement('canvas');
+  surface.width = 1024; surface.height = 512;
+  const sc = surface.getContext('2d');
+  const stops = [
+    [0,[6,20,18]], [.18,[22,85,62]], [.36,[50,150,105]],
+    [.52,[120,205,160]], [.66,[230,240,220]], [.80,[70,180,135]], [1,[8,30,26]]
+  ];
+  function ramp(t) {
+    t = Math.max(0, Math.min(1, t));
+    for (let s=1;s<stops.length;s++) {
+      if (t <= stops[s][0]) {
+        const a=stops[s-1], b=stops[s], f=(t-a[0])/(b[0]-a[0]);
+        return a[1].map((v,i) => v + (b[1][i]-v)*f);
+      }
+    }
+    return stops[stops.length-1][1];
+  }
+  const lut = new Uint8Array(256*3);
+  for (let i=0;i<256;i++) { const c=ramp(i/255); lut[i*3]=c[0]; lut[i*3+1]=c[1]; lut[i*3+2]=c[2]; }
+  const img = sc.createImageData(1024,512), px = img.data;
+  for (let y=0;y<512;y++) for (let x=0;x<1024;x++) {
+    const u=x/1024, v=y/512;
+    const a = u*6.283185307;
+    const polar = Math.sin(v*Math.PI);
+    const swirl  = Math.sin(a*2 + Math.sin(v*7.1)*2.2)*.5+.5;
+    const swirl2 = Math.sin(v*9.7 + Math.sin(a*3)*2.0*polar)*.5+.5;
+    const fine   = Math.sin(a*4 + v*17)*Math.sin(a*2 - v*29)*.5+.5;
+    const detail = Math.sin(a*10 + v*43)*Math.sin(a*6 - v*71)*.5+.5;
+    const band = Math.sin((u*2 + v*3.4)*6.283185307 + Math.sin(v*9)*1.1)*.5+.5;
+    const p2 = polar*polar;
+    const t = (swirl*.40 + swirl2*.26 + fine*.15 + detail*.10)*p2 + band*.18*p2
+            + (1-p2)*(.45 + v*.12) + v*.05;
+    const k = Math.min(255, (t*255)|0) * 3;
+    const noise = Math.sin(a*97 + v*31)*Math.sin(a*53 - v*17)*8*p2;
+    const o = (y*1024+x)*4;
+    px[o]=Math.max(0,Math.min(255,lut[k]+noise));
+    px[o+1]=Math.max(0,Math.min(255,lut[k+1]+noise));
+    px[o+2]=Math.max(0,Math.min(255,lut[k+2]+noise));
+    px[o+3]=255;
+  }
+  sc.putImageData(img,0,0);
+  for (let i=0;i<150;i++) {
+    const x=Math.random()*1024, y=30+Math.random()*452;
+    const r=2+Math.random()*10, ry=r*(.7+Math.random()*.55), rot=Math.random()*3.14159;
+    for (const ox of [-1024,0,1024]) {
+      const g=sc.createRadialGradient(x+ox,y,0,x+ox,y,r);
+      g.addColorStop(0,'rgba(28,72,56,.24)');
+      g.addColorStop(.62,'rgba(55,120,92,.10)');
+      g.addColorStop(.86,'rgba(255,248,255,.22)');
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      sc.fillStyle=g; sc.beginPath(); sc.ellipse(x+ox,y,r,ry,rot,0,6.283185307); sc.fill();
+    }
+  }
+  for (let i=0;i<680;i++) {
+    const x=Math.random()*1024, y=30+Math.random()*452, r=.5+Math.random()*(Math.random()<.06?3.4:1.6);
+    for (const ox of [-1024,0,1024]) {
+      const g=sc.createRadialGradient(x+ox,y,0,x+ox,y,r*4);
+      g.addColorStop(0,'rgba(255,255,255,.95)');
+      g.addColorStop(.25,'rgba(210,255,232,.45)');
+      g.addColorStop(1,'rgba(255,255,255,0)');
+      sc.fillStyle=g; sc.beginPath(); sc.arc(x+ox,y,r*4,0,6.283185307); sc.fill();
+    }
+  }
+  const key=sc.createRadialGradient(360,150,10,360,150,520);
+  key.addColorStop(0,'rgba(255,255,255,.14)'); key.addColorStop(1,'rgba(255,255,255,0)');
+  sc.fillStyle=key; sc.fillRect(0,0,1024,512);
+  const texData = sc.getImageData(0,0,1024,512).data;
+
+  const pos = new Float32Array(N*3), col = new Float32Array(N*3), siz = new Float32Array(N), rnd = new Float32Array(N);
+  const mix = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
+  // A field of craters on the sphere: bright rims, darker bowls.
+  const craters = Array.from({ length: 80 }, () => {
+    const z = Math.random()*2-1, t = Math.random()*6.283185307;
+    const r = Math.sqrt(Math.max(0,1-z*z));
+    return { d: [r*Math.cos(t), r*Math.sin(t), z], rad: .09 + Math.random()*.16 };
+  });
+  const light = [-.42,.72,.55];
+  for (let i=0;i<N;i++) {
+    const zr = Math.random()*2-1;
+    const z = Math.sign(zr)*Math.pow(Math.abs(zr), .55);
+    const lon = Math.random()*6.283185307;
+    const rr = Math.sqrt(Math.max(0,1-z*z));
+    let x = rr*Math.cos(lon), y = rr*Math.sin(lon);
+    let nearest = 9;
+    for (const c of craters) {
+      const dot = Math.max(-1, Math.min(1, x*c.d[0] + y*c.d[1] + z*c.d[2]));
+      const chord = Math.sqrt(Math.max(0, 2-2*dot));
+      const h = chord / c.rad;
+      if (h < nearest) nearest = h;
+    }
+    const bowl = nearest < 1 ? 1 - nearest*nearest : 0;
+    const rim = Math.exp(-Math.pow((nearest-.93)/.15, 2));
+    const radius = 1;
+    x *= radius; y *= radius;
+    const pz = z * radius;
+
+    // Sample the painted moon texture at this point's longitude/latitude.
+    const u = ((lon/6.283185307) % 1 + 1) % 1;
+    const vv = (1 - z) * .5;
+    const tx = Math.min(1023, Math.max(0, (u*1023)|0));
+    const ty = Math.min(511, Math.max(0, (vv*511)|0));
+    const ti = (ty*1024 + tx) * 4;
+    let c = [texData[ti]/255, texData[ti+1]/255, texData[ti+2]/255];
+    const key = Math.max(0, x*light[0] + y*light[1] + pz*light[2]);
+    let bright = .78 + Math.pow(key, 2)*.32;
+    bright *= (1 - bowl*.42) + rim*.45;
+    c = c.map(v => Math.min(1, v*bright));
+    let s = .8 + Math.random()*1.5;
+    if (rim > .25) s *= 1.25;
+    if (Math.random() < .018) { s *= 2.1; c = c.map(v => Math.min(1, v*1.2 + .25)); }
+    const j = i*3;
+    pos[j]=x*1.006; pos[j+1]=y*1.006; pos[j+2]=pz*1.006;
+    col[j]=c[0]; col[j+1]=c[1]; col[j+2]=c[2];
+    siz[i]=s; rnd[i]=Math.random();
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('aColor', new THREE.BufferAttribute(col,3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(siz,1));
+  geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd,1));
+  const mat = new THREE.ShaderMaterial({
+    uniforms:{ uDpr:{value:renderer.getPixelRatio()}, uTime:{value:0}, uEnergy:{value:.62} },
+    transparent:true, blending:THREE.NormalBlending, depthTest:false, depthWrite:false,
+    vertexShader: `
+      attribute vec3 aColor; attribute float aSize; attribute float aRnd;
+      uniform float uDpr,uTime,uEnergy;
+      varying vec3 vColor;
+      void main(){
+        vec4 mv=modelViewMatrix*vec4(position,1.);
+        gl_Position=projectionMatrix*mv;
+        float dist=max(.1,-mv.z);
+        float twinkle=1.+.12*sin(uTime*1.6+aRnd*40.);
+        gl_PointSize=aSize*uDpr*(1000./dist)*.0055*twinkle*(1.+uEnergy*.12);
+        vColor=aColor;
+      }`,
+    fragmentShader: `
+      precision highp float;
+      varying vec3 vColor;
+      void main(){
+        vec2 q=gl_PointCoord-.5;
+        float r=dot(q,q);
+        if(r>.25) discard;
+        float core=1.-smoothstep(.0,.13,r);
+        float glow=1.-smoothstep(.08,.25,r);
+        gl_FragColor=vec4(vColor*(core*1.2+glow*.4),core*.55+glow*.2);
+      }`
+  });
+  const points = new THREE.Points(geo, mat);
+  points.frustumCulled = false;
+  group.add(points);
+
+  // Glowing dust streaming in from deep space and gathering into the globe.
+  const IN = IS_MOBILE ? 320 : 800;
+  const igeo = new THREE.BufferGeometry();
+  const idummy = new Float32Array(IN*3), iseed = new Float32Array(IN*4);
+  for (let i=0;i<IN;i++) {
+    iseed[i*4]=Math.random(); iseed[i*4+1]=Math.random();
+    iseed[i*4+2]=Math.random(); iseed[i*4+3]=Math.random();
+  }
+  igeo.setAttribute('position', new THREE.BufferAttribute(idummy,3));
+  igeo.setAttribute('aSeed', new THREE.BufferAttribute(iseed,4));
+  const inMat = new THREE.ShaderMaterial({
+    uniforms:{ uTime:{value:0}, uDpr:{value:renderer.getPixelRatio()}, uEnergy:{value:.62} },
+    transparent:true, blending:THREE.AdditiveBlending, depthTest:false, depthWrite:false,
+    vertexShader: `
+      attribute vec4 aSeed; uniform float uTime,uDpr,uEnergy; varying float vA;
+      void main(){
+        float t=fract(aSeed.x+uTime*(.03+.02*aSeed.y)*(1.+uEnergy*.4));
+        float rad=mix(2.7,.92,pow(t,1.45));
+        float ang=aSeed.z*6.2831853+t*2.5*(aSeed.y-.5);
+        float yy=(aSeed.w-.5)*2.0*(1.-t*.62);
+        vec3 p=vec3(cos(ang)*rad,yy,sin(ang)*rad);
+        vec4 mv=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*mv;
+        float dist=max(.1,-mv.z);
+        gl_PointSize=(1.6+2.6*aSeed.y)*uDpr*(1000./dist)*.006*(1.-t*.25);
+        vA=smoothstep(0.,.14,t)*(1.-smoothstep(.78,1.,t));
+      }`,
+    fragmentShader: `
+      precision highp float; varying float vA;
+      void main(){
+        vec2 q=gl_PointCoord-.5; float r=dot(q,q);
+        if(r>.25) discard;
+        float core=1.-smoothstep(.0,.12,r);
+        float glow=1.-smoothstep(.08,.25,r);
+        vec3 c=mix(vec3(.45,.95,.72),vec3(1.,.96,.84),core);
+        gl_FragColor=vec4(c*(core+glow*.5),vA*(core*.85+glow*.3));
+      }`
+  });
+  const inflow = new THREE.Points(igeo, inMat);
+  inflow.frustumCulled = false;
+  inflow.position.copy(group.position);
+  scene.add(inflow);
+
+  let energy = DEMO_DATA.activityScore, targetEnergy = energy;
+  let raf = 0, lastDraw = 0, visible = true, boost = 0;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!visible) { lastDraw = now; return; }
+    if (now - lastDraw < 33) return;
+    const dt = Math.min(.05, (now - (lastDraw || now - 33))/1000);
+    lastDraw = now;
+    energy += (targetEnergy-energy)*.06;
+    boost *= Math.pow(.965, dt*60);
+    mat.uniforms.uEnergy.value = energy;
+    mat.uniforms.uTime.value += dt;
+    inMat.uniforms.uEnergy.value = energy;
+    inMat.uniforms.uTime.value = mat.uniforms.uTime.value;
+    group.rotation.y += (.0016 + boost*.01)*Math.min(2, dt*60);
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    renderer.render(scene, camera);
+  }
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; lastDraw = performance.now(); });
+  window.addEventListener('resize', () => {
+    renderer.setSize(innerWidth,innerHeight,false);
+    camera.aspect = innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    if (reduce) renderer.render(scene, camera);
+  });
+  renderer.render(scene, camera);
+  if (!reduce) raf = requestAnimationFrame(frame);
+  return {
+    setActivity(v){ targetEnergy = Math.max(0, Math.min(1, Number(v)||0)); },
+    burst(){ boost = 1; }
+  };
+})();
+
+/* Buttons only — no links anywhere in the page. */
+let toastTimer;
+function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2200); }
+$('tags').addEventListener('click', e => {
+  const b=e.target.closest('.chip'); if(!b) return;
+  [...$('tags').children].forEach(c=>c.classList.remove('active')); b.classList.add('active');
+});
+function copyCA(){
+  const ca = CONFIG.token.contractAddress;
+  try { navigator.clipboard.writeText(ca); }
+  catch (_) { const t=document.createElement('textarea'); t.value=ca; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('CONTRACT ADDRESS COPIED');
+}
+function spin(){ dustGPU.burst(); toast('GLOBE SPINNING'); }
+function buy(){ toast('BUY $DUST · PUMP.FUN / SOLANA');
+  if (CONFIG.links && CONFIG.links.buy) window.open(CONFIG.links.buy, '_blank', 'noopener'); }
+['copyButton','copyButtonMobile'].forEach(id => $(id).addEventListener('click', copyCA));
+['shakeButton'].forEach(id => $(id).addEventListener('click', spin));
+/* Click is handled by the goo button's own listener in venom.js. */
+
+applyData(DEMO_DATA);
+refresh();
+if (CONFIG.data.endpoint) setInterval(refresh, CONFIG.data.refreshMs);
+$('caValue').title = CONFIG.token.contractAddress;
+</script>
+<script src="smoke.js"></script>
+<script src="venom.js"></script>
+</body>
+</html>

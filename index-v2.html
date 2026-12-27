@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>$DUST — Dust Globe · Just ape your dust</title>
+<meta name="description" content="$DUST — Dust Globe. Just ape your dust. Launching on Pump.fun on Solana." />
+<meta name="theme-color" content="#05070c" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#05070c;
+    --ink:#eef2f8;
+    --muted:#9aa6ba;
+    --faint:#637083;
+    --gold:#e3c58a;
+    --gold-dim:#a98d5c;
+    --cyan:#8bcdd3;
+    --green:#89d6ad;
+    --red:#e29696;
+    --stroke:rgba(255,255,255,.10);
+    --stroke-soft:rgba(255,255,255,.06);
+    --glass:linear-gradient(155deg,rgba(26,32,47,.62),rgba(10,14,23,.60));
+    --radius:22px;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,monospace;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg)}
+  body{
+    color:var(--ink);
+    font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    font-size:14px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font:inherit}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+  /* ---------- space backdrop ---------- */
+  #starfield{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  .nebula{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .nebula::before,.nebula::after{content:"";position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+  .nebula::before{
+    width:62vw;height:62vw;left:-18vw;top:-24vw;
+    background:radial-gradient(circle,rgba(89,112,160,.16),rgba(24,34,60,.07) 45%,transparent 70%);
+    animation:drift-a 34s ease-in-out infinite alternate;
+  }
+  .nebula::after{
+    width:58vw;height:58vw;right:-20vw;bottom:-26vw;
+    background:radial-gradient(circle,rgba(196,153,92,.11),rgba(80,62,45,.05) 45%,transparent 70%);
+    animation:drift-b 42s ease-in-out infinite alternate;
+  }
+  @keyframes drift-a{to{transform:translate3d(9vw,6vh,0) scale(1.12)}}
+  @keyframes drift-b{to{transform:translate3d(-7vw,-5vh,0) scale(1.08)}}
+  .vignette{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(120% 95% at 50% 45%,transparent 35%,rgba(2,4,8,.62) 100%)}
+
+  /* ---------- shell ---------- */
+  .page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;
+    max-width:1680px;margin:0 auto;padding:0 clamp(16px,3.2vw,48px)}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:24px 2px 8px;min-height:74px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;
+    border:1px solid rgba(227,197,138,.35);background:radial-gradient(circle at 32% 28%,#3a3b39,#0d1119 70%);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.22),0 0 24px rgba(227,197,138,.10)}
+  .brand-mark svg{width:20px;height:20px}
+  .brand-name{font-weight:700;letter-spacing:.16em;font-size:13px}
+  .brand-sub{display:block;font-size:10px;letter-spacing:.20em;color:var(--faint);text-transform:uppercase;margin-top:1px}
+  .top-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:99px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.035);
+    font-size:11px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+  .pill b{color:var(--ink);font-weight:600}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .pill.demo .dot{background:var(--gold-dim);box-shadow:0 0 9px var(--gold-dim)}
+
+  /* ---------- stage ---------- */
+  .stage{flex:1;display:grid;grid-template-columns:minmax(286px,340px) minmax(340px,1fr) minmax(276px,320px);
+    gap:clamp(14px,2.2vw,36px);align-items:center;padding:8px 0 18px}
+  .glass{
+    background:var(--glass);
+    -webkit-backdrop-filter:blur(26px) saturate(145%);
+    backdrop-filter:blur(26px) saturate(145%);
+    border:1px solid var(--stroke);border-radius:var(--radius);
+    box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.075),
+      inset 0 0 46px rgba(255,255,255,.018);
+    position:relative;overflow:hidden;
+  }
+  .glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,255,255,.045),transparent 34%)}
+  .panel{padding:24px 22px}
+  .panel-left{align-self:center}
+  .panel-right{align-self:center;padding:18px 20px}
+
+  .eyebrow{font-size:10px;letter-spacing:.20em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
+  .token-head{display:flex;align-items:center;gap:12px}
+  .token-icon{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;
+    background:radial-gradient(circle at 30% 25%,rgba(227,197,138,.22),rgba(227,197,138,.04) 60%,transparent);
+    border:1px solid rgba(227,197,138,.26);box-shadow:inset 0 0 16px rgba(227,197,138,.08)}
+  .token-icon svg{width:22px;height:22px}
+  .token-sym{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+  .token-name{font-size:11px;color:var(--muted);letter-spacing:.02em}
+  .pump-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:8px;
+    border:1px solid rgba(139,205,211,.20);background:rgba(139,205,211,.06);
+    font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);font-weight:600}
+
+  .price-block{margin:22px 0 18px}
+  .price-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .price-row{display:flex;align-items:baseline;gap:10px;margin-top:5px;flex-wrap:wrap}
+  .price-main{font-size:clamp(30px,2.7vw,41px);font-weight:600;letter-spacing:-.045em;line-height:1.05;
+    font-variant-numeric:tabular-nums}
+  .price-unit{font-size:14px;color:var(--muted);font-weight:500;letter-spacing:0}
+  .price-usd{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:6px}
+  .change{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;
+    background:rgba(137,214,173,.10);border:1px solid rgba(137,214,173,.18);
+    color:var(--green);font-size:11px;font-weight:600;margin-left:2px}
+  .change.down{background:rgba(226,150,150,.10);border-color:rgba(226,150,150,.18);color:var(--red)}
+
+  .stats{border-top:1px solid var(--stroke-soft);border-bottom:1px solid var(--stroke-soft);
+    padding:6px 0;margin:0 0 18px}
+  .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0}
+  .stat+.stat{border-top:1px solid rgba(255,255,255,.045)}
+  .stat-label{font-size:11px;color:var(--muted)}
+  .stat-value{font-family:var(--mono);font-size:13px;font-weight:500;letter-spacing:-.02em;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stat-value .sub{font-family:Inter,sans-serif;color:var(--faint);font-size:10px;margin-left:5px}
+
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .progress-head span:last-child{font-family:var(--mono);font-size:12px;color:var(--gold)}
+  .track{height:6px;border-radius:99px;background:rgba(255,255,255,.075);overflow:hidden;position:relative}
+  .track-fill{height:100%;width:68%;border-radius:inherit;
+    background:linear-gradient(90deg,rgba(169,141,92,.75),var(--gold));
+    box-shadow:0 0 16px rgba(227,197,138,.34);transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .progress-note{font-size:10px;color:var(--faint);margin-top:8px;display:flex;justify-content:space-between}
+
+  .buy-btn{width:100%;min-height:52px;margin-top:20px;border:0;border-radius:13px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    background:linear-gradient(180deg,#f2ddaa,#c9a45f);color:#1a1409;
+    font-weight:700;font-size:14px;letter-spacing:.01em;
+    box-shadow:0 12px 32px rgba(214,175,105,.20),inset 0 1px 0 rgba(255,255,255,.65);
+    transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+  .buy-btn:hover{transform:translateY(-2px);filter:brightness(1.06);
+    box-shadow:0 18px 38px rgba(214,175,105,.30),inset 0 1px 0 rgba(255,255,255,.7)}
+  .buy-btn:active{transform:translateY(0)}
+  .buy-btn svg{width:15px;height:15px}
+  .ca-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;
+    padding:10px 12px;border-radius:11px;border:1px solid var(--stroke-soft);background:rgba(255,255,255,.025)}
+  .ca-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+  .ca-value{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+  .copy-btn{flex:none;min-width:44px;min-height:38px;display:grid;place-items:center;border-radius:9px;
+    border:1px solid var(--stroke);background:rgba(255,255,255,.045);color:var(--muted);cursor:pointer;
+    transition:color .2s,border-color .2s,background .2s}
+  .copy-btn:hover{color:var(--ink);border-color:rgba(227,197,138,.4);background:rgba(227,197,138,.08)}
+  .copy-btn svg{width:15px;height:15px}
+
+  /* right panel */
+  .live-head{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--green);font-weight:600}
+  .live-head .dot{background:var(--green);box-shadow:0 0 9px var(--green);animation:pulse 2.4s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.72)}}
+  .section-title{font-size:15px;font-weight:600;margin:0 0 14px;letter-spacing:-.01em}
+  .holders{list-style:none;padding:0;margin:0 0 12px}
+  .holder{display:grid;grid-template-columns:18px 1fr 52px;gap:10px;align-items:center;padding:5px 0}
+  .holder+.holder{border-top:1px solid rgba(255,255,255,.045)}
+  .rank{font-family:var(--mono);font-size:10px;color:var(--faint)}
+  .holder-main{min-width:0;display:block}
+  .holder-addr{display:block;font-family:var(--mono);font-size:11px;color:var(--ink);letter-spacing:-.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .holder-bar{display:block;height:3px;border-radius:99px;background:rgba(255,255,255,.07);margin-top:4px;overflow:hidden}
+  .holder-bar i{display:block;height:100%;border-radius:inherit;
+    background:linear-gradient(90deg,rgba(139,205,211,.45),var(--gold));transition:width .8s ease}
+  .holder-pct{font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted);
+    font-variant-numeric:tabular-nums}
+  .activity-list{list-style:none;padding:0;margin:0 0 10px}
+  .activity-item{display:grid;grid-template-columns:38px 1fr auto;gap:9px;align-items:center;padding:5px 0}
+  .activity-item+.activity-item{border-top:1px solid rgba(255,255,255,.045)}
+  .side{font-size:9px;font-weight:700;letter-spacing:.10em;padding:3px 0;border-radius:5px;text-align:center}
+  .side.buy{color:var(--green);background:rgba(137,214,173,.09)}
+  .side.sell{color:var(--red);background:rgba(226,150,150,.09)}
+  .act-main{min-width:0}
+  .act-addr{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .act-amt{font-family:var(--mono);font-size:11px;color:var(--ink);white-space:nowrap}
+  .act-time{grid-column:2/-1;font-size:9px;color:var(--faint);margin-top:-4px}
+  .divider{height:1px;background:var(--stroke-soft);margin:0 0 12px}
+  .density{margin-bottom:12px}
+  .density-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+  .density-head span:last-child{font-size:10px;color:var(--gold);font-family:var(--mono)}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:22px}
+  .bars i{flex:1;border-radius:3px;background:rgba(227,197,138,.14);height:30%;
+    transition:height .8s ease,background .8s ease}
+  .bars i.on{background:linear-gradient(180deg,var(--gold),rgba(169,141,92,.35))}
+  .panel-actions{display:flex;gap:9px}
+  .shake-btn,.icon-link{min-height:44px;border-radius:11px;border:1px solid var(--stroke);
+    background:rgba(255,255,255,.045);color:var(--muted);cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:color .2s,border-color .2s,background .2s,transform .2s}
+  .shake-btn{flex:1;font-size:11px;letter-spacing:.05em;font-weight:600}
+  .shake-btn:hover,.icon-link:hover{color:var(--ink);border-color:rgba(227,197,138,.38);
+    background:rgba(227,197,138,.08);transform:translateY(-1px)}
+  .shake-btn svg,.icon-link svg{width:15px;height:15px}
+  .icon-link{width:44px;flex:none}
+  .social-row{display:flex;gap:9px;margin-top:12px;align-items:center}
+  .social-row .label{margin-right:auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+
+  /* ---------- globe ---------- */
+  .globe-stage{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    position:relative;padding:6px 0 0}
+  .globe-wrap{position:relative;width:min(100%,620px);aspect-ratio:1/1;display:grid;place-items:center;
+    animation:float 9s ease-in-out infinite;will-change:transform}
+  @keyframes float{50%{transform:translateY(-13px)}}
+  .globe-wrap.shaking{animation:shake .65s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{
+    0%,100%{transform:translate3d(0,0,0) rotate(0)}
+    15%{transform:translate3d(-9px,5px,0) rotate(-1.4deg)}
+    35%{transform:translate3d(8px,-6px,0) rotate(1.2deg)}
+    55%{transform:translate3d(-6px,3px,0) rotate(-.8deg)}
+    78%{transform:translate3d(4px,-2px,0) rotate(.5deg)}
+  }
+  #globeCanvas{width:100%;height:100%;display:block}
+  #dustGL{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;
+    mix-blend-mode:screen;clip-path:circle(48.5% at 50% 50%);z-index:1}
+  .globe-caption{text-align:center;margin-top:4px;position:relative;z-index:2}
+  .globe-caption h1{font-size:clamp(23px,2.25vw,32px);font-weight:600;letter-spacing:-.045em;
+    margin:0 0 8px;background:linear-gradient(180deg,#fff,#a8b3c6);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .globe-caption p{margin:0;font-size:12px;color:var(--muted);letter-spacing:.01em}
+  .globe-caption .hint{display:inline-flex;align-items:center;gap:7px;margin-top:14px;
+    font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+  .globe-caption .hint::before,.globe-caption .hint::after{content:"";width:22px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(227,197,138,.5))}
+  .globe-caption .hint::after{background:linear-gradient(90deg,rgba(227,197,138,.5),transparent)}
+
+  .footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:14px 2px 22px;font-size:10px;letter-spacing:.05em;color:var(--faint)}
+  .footer a{border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:1px}
+  .footer a:hover{color:var(--ink);border-color:var(--gold)}
+
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);z-index:20;
+    padding:11px 18px;border-radius:11px;font-size:12px;
+    background:rgba(20,25,36,.92);border:1px solid rgba(227,197,138,.32);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);color:var(--ink);
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media(min-width:1121px) and (max-height:860px){
+    .globe-wrap{width:min(100%,550px)}
+    .globe-caption h1{font-size:27px;margin-bottom:5px}
+    .globe-caption .hint{margin-top:9px}
+    .panel-right{padding:14px 18px}
+    .panel-right .panel-head{margin-bottom:8px!important}
+    .holder,.activity-item{padding:3px 0}
+    .holder-bar{margin-top:3px}
+    .act-time{margin-top:-5px}
+    .holders{margin-bottom:8px}
+    .activity-list{margin-bottom:8px}
+    .divider{margin-bottom:8px}
+    .density{margin-bottom:8px}
+    .social-row{margin-top:8px}
+  }
+  @media(max-width:1120px){
+    .stage{grid-template-columns:1fr;gap:20px;justify-items:center;padding-bottom:24px}
+    .globe-stage{order:1;width:100%}
+    .panel-left{order:2;width:100%;max-width:520px}
+    .panel-right{order:3;width:100%;max-width:520px}
+    .globe-wrap{width:min(78vw,480px)}
+    .panel-left,.panel-right{align-self:auto}
+  }
+  @media(max-width:560px){
+    .topbar{padding-top:16px;align-items:flex-start}
+    .top-meta .pill:first-child{display:none}
+    .globe-wrap{width:min(92vw,420px)}
+    .panel{padding:20px 17px}
+    .price-main{font-size:31px}
+    .footer{justify-content:center;text-align:center}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;
+      transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+<div class="nebula" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<div class="page">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e3c58a" stroke-width="1.2">
+          <circle cx="12" cy="12" r="8.4"/><ellipse cx="12" cy="12" rx="8.4" ry="3.4" opacity=".55"/>
+          <circle cx="9.2" cy="9.6" r=".9" fill="#e3c58a" stroke="none"/>
+          <circle cx="14.6" cy="13.4" r=".7" fill="#e3c58a" stroke="none"/>
+          <circle cx="12.6" cy="7.6" r=".55" fill="#fff" stroke="none"/>
+        </svg>
+      </span>
+      <span><span class="brand-name">DUST GLOBE</span><span class="brand-sub">a small world of apes</span></span>
+    </div>
+    <div class="top-meta">
+      <span class="pill"><span class="dot"></span><b id="chainLabel">SOLANA</b> · MAINNET</span>
+      <span class="pill demo" id="dataMode"><span class="dot"></span>DEMO DATA</span>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- LEFT: core stats -->
+    <section class="glass panel panel-left" aria-labelledby="coreHeading">
+      <div class="panel-head">
+        <div class="token-head">
+          <span class="token-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#e3c58a" stroke-width="1.3">
+              <circle cx="12" cy="12" r="9" opacity=".8"/>
+              <path d="M3 12h18M12 3c2.6 2.4 4 5.5 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.5-4-9s1.4-6.6 4-9z" opacity=".55"/>
+              <circle cx="9" cy="9.5" r=".8" fill="#e3c58a" stroke="none"/>
+            </svg>
+          </span>
+          <span><span class="token-sym" id="tokenSymbol">$DUST</span><br /><span class="token-name" id="tokenName">Dust Globe</span></span>
+        </div>
+        <span class="pump-badge">Launched on Pump.fun</span>
+      </div>
+
+      <div class="price-block">
+        <div class="price-label">Live price</div>
+        <div class="price-row">
+          <span class="price-main"><span id="priceSol">0.00000070</span> <span class="price-unit">SOL</span></span>
+          <span class="change" id="changePill">▲ 12.4%</span>
+        </div>
+        <div class="price-usd">≈ $<span id="priceUsd">0.000126</span> USD <span id="usdSource">· indicative</span></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><span class="stat-label">Market cap</span><span class="stat-value" id="marketCap">$42.1K</span></div>
+        <div class="stat"><span class="stat-label">24h volume</span><span class="stat-value" id="volume24h">$8.64K</span></div>
+        <div class="stat"><span class="stat-label">Holders</span><span class="stat-value" id="holders">1,284 <span class="sub">wallets</span></span></div>
+        <div class="stat"><span class="stat-label">Liquidity</span><span class="stat-value" id="liquidity">$21.3K</span></div>
+      </div>
+
+      <div class="progress-head"><span class="eyebrow">Pool progress</span><span id="progressPct">68%</span></div>
+      <div class="track"><div class="track-fill" id="progressFill"></div></div>
+      <div class="progress-note"><span>Locked liquidity</span><span id="progressNote">Target reached at launch</span></div>
+
+      <a class="buy-btn" id="buyButton" href="https://pump.fun/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v13m0 0 5-5m-5 5-5-5M4 20h16"/>
+        </svg>
+        Buy $DUST
+      </a>
+
+      <div class="ca-row">
+        <div style="min-width:0">
+          <div class="ca-label">Contract address · Solana</div>
+          <div class="ca-value" id="caValue" title="DustGbe1111111111111111111111111111111111111">DustGb…1111</div>
+        </div>
+        <button class="copy-btn" id="copyButton" type="button" aria-label="Copy contract address" title="Copy contract address">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/>
+          </svg>
+        </button>
+      </div>
+
+      <h2 class="eyebrow" id="coreHeading" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Core of the globe</h2>
+    </section>
+
+    <!-- CENTER: the globe -->
+    <section class="globe-stage" aria-label="Dust globe">
+      <div class="globe-wrap" id="globeWrap">
+        <canvas id="globeCanvas" role="img" aria-label="A glowing globe filled with drifting cosmic dust"></canvas>
+        <canvas id="dustGL" aria-hidden="true"></canvas>
+      </div>
+      <div class="globe-caption">
+        <h1>Just ape your dust.</h1>
+        <p>Every trade is a speck. Together, they make a world.</p>
+        <div class="hint" id="globeHint">the dust moves with you</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: the dust / activity -->
+    <section class="glass panel panel-right" aria-labelledby="dustHeading">
+      <div class="panel-head" style="margin-bottom:16px">
+        <div><div class="eyebrow">Particles / activity</div><h2 class="section-title" id="dustHeading" style="margin:3px 0 0">The Dust</h2></div>
+        <span class="live-head" id="liveHead"><span class="dot"></span><span id="liveLabel">Live</span></span>
+      </div>
+
+      <div class="eyebrow" style="margin-bottom:8px">Top dust holders</div>
+      <ol class="holders" id="holderList"></ol>
+
+      <div class="divider"></div>
+      <div class="eyebrow" style="margin-bottom:8px">Recent activity</div>
+      <ul class="activity-list" id="activityList"></ul>
+
+      <div class="density">
+        <div class="density-head"><span class="eyebrow">Particle density</span><span id="densityLabel">62%</span></div>
+        <div class="bars" id="densityBars" aria-hidden="true"></div>
+      </div>
+
+      <div class="panel-actions">
+        <button class="shake-btn" id="shakeButton" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 11 7 4l4 8 4-9 6 12-7-5-4 7-3-6z"/>
+          </svg>
+          <span id="shakeLabel">Shake the globe</span>
+        </button>
+      </div>
+      <div class="social-row">
+        <span class="label">Follow the dust</span>
+        <a class="icon-link" id="linkX" href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="X" title="X">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h3.2l-7 8 8.2 10h-6.4l-5-6.2L4.6 21H1.4l7.5-8.6L1 3h6.6l4.5 5.6L17.5 3Zm-1.1 16.2h1.8L7.3 4.7H5.4l11 14.5Z"/></svg>
+        </a>
+        <a class="icon-link" id="linkTelegram" href="https://t.me/" target="_blank" rel="noopener noreferrer" aria-label="Telegram" title="Telegram">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.4 4.3 18.7 19c-.2 1-.8 1.2-1.7.7l-4.7-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.4-5.6 9.5-8.6c.4-.4-.1-.6-.6-.2L7.2 12.1 2.4 10.6c-1-.3-1-1 .2-1.5L20.1 3c.9-.3 1.6.2 1.3 1.3Z"/></svg>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>$DUST · Dust Globe · <span id="footerChain">Built on Solana — Pump.fun</span></span>
+    <span>Figures shown are illustrative demo data. <a href="#" id="docsLink">How to go live</a></span>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================================
+   1. CONFIG — everything you normally edit lives here.
+   Replace the placeholder CA, buy URL and social handles before launch.
+   ========================================================================= */
+const CONFIG = {
+  token: {
+    symbol: '$DUST',
+    name: 'Dust Globe',
+    // PLACEHOLDER — replace with the real Pump.fun (Solana SPL) mint address.
+    contractAddress: 'DustGbe1111111111111111111111111111111111111'
+  },
+  chain: { name: 'Solana', cluster: 'mainnet-beta' },
+  links: {
+    // Pump.fun's live app; swap for the $DUST token page when listed.
+    buy: 'https://pump.fun/',
+    x: 'https://x.com/',
+    telegram: 'https://t.me/'
+  },
+  data: {
+    // Set to a JSON endpoint to go live, e.g. '/api/dust.json' or your proxy.
+    // See normalizeData() below for the expected shape / DexScreener mapping.
+    endpoint: null,
+    refreshMs: 15000
+  }
+};
+
+/* =========================================================================
+   2. DEMO DATA — shown until a real endpoint is configured.
+   Keep the same shape as the live payload so the UI never needs changing.
+   ========================================================================= */
+const DEMO_DATA = {
+  priceSol: 0.00000070,
+  priceUsd: 0.000126,
+  changePct: 12.4,
+  marketCapUsd: 42100,
+  volume24hUsd: 8640,
+  holders: 1284,
+  liquidityUsd: 21300,
+  progress: 68,
+  activityScore: 0.62,
+  topHolders: [
+    { address: '0x7a3f…9c21', pct: 8.42 },
+    { address: '0x51d0…be07', pct: 6.17 },
+    { address: '0x9e28…41fa', pct: 4.85 },
+    { address: '0x2bc6…d3a4', pct: 3.91 },
+    { address: '0xf407…18cc', pct: 3.24 },
+    { address: '0x6d91…7e53', pct: 2.76 }
+  ],
+  recent: [
+    { side: 'buy',  address: '0x1f…8a2c', amount: '1,240 $DUST', time: '12s ago' },
+    { side: 'buy',  address: '0x9c…04e1', amount: '820 $DUST',  time: '41s ago' },
+    { side: 'sell', address: '0x33…b710', amount: '315 $DUST',  time: '2m ago' },
+    { side: 'buy',  address: '0xb8…f29d', amount: '2,600 $DUST', time: '3m ago' },
+    { side: 'buy',  address: '0x4e…a6c5', amount: '540 $DUST',  time: '5m ago' }
+  ]
+};
+
+/* =========================================================================
+   3. DATA ADAPTER
+   normalizeData() accepts this shape:
+   {
+     priceSol, priceUsd, changePct, marketCapUsd, volume24hUsd,
+     holders, liquidityUsd, progress, activityScore,
+     topHolders:[{address,pct}], recent:[{side,address,amount,time}]
+   }
+   DexScreener example (map pairs[0] before calling):
+     priceUsd = pair.priceUsd
+     priceSol = Number(pair.priceNative)
+     volume24hUsd = pair.volume.h24
+     liquidityUsd = pair.liquidity?.usd
+     marketCapUsd = pair.marketCap ?? pair.fdv
+     changePct = pair.priceChange.h24
+   Holder count / top holders need an RPC or indexer; activityScore can be
+   derived from txns.h24.buys + txns.h24.sells (normalise to 0..1).
+   ========================================================================= */
+function normalizeData(raw) {
+  const d = Object.assign({}, DEMO_DATA, raw || {});
+  d.priceSol = Number(d.priceSol) || 0;
+  d.priceUsd = Number(d.priceUsd) || 0;
+  d.changePct = Number(d.changePct) || 0;
+  d.marketCapUsd = Number(d.marketCapUsd) || 0;
+  d.volume24hUsd = Number(d.volume24hUsd) || 0;
+  d.holders = Number(d.holders) || 0;
+  d.liquidityUsd = Number(d.liquidityUsd) || 0;
+  d.progress = Math.max(0, Math.min(100, Number(d.progress) || 0));
+  d.activityScore = Math.max(0, Math.min(1, Number(d.activityScore) || 0));
+  d.topHolders = Array.isArray(d.topHolders) ? d.topHolders : DEMO_DATA.topHolders;
+  d.recent = Array.isArray(d.recent) ? d.recent : DEMO_DATA.recent;
+  return d;
+}
+
+async function fetchData() {
+  if (!CONFIG.data.endpoint) return DEMO_DATA;
+  const res = await fetch(CONFIG.data.endpoint, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Data endpoint returned ' + res.status);
+  return normalizeData(await res.json());
+}
+
+/* =========================================================================
+   4. FORMATTING + DOM BINDINGS
+   ========================================================================= */
+const $ = (id) => document.getElementById(id);
+const money = (n) => '$' + new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+const int = (n) => new Intl.NumberFormat('en-US').format(Math.round(n));
+const shortPrice = (n) => n < 0.001 ? n.toFixed(8) : n < 1 ? n.toFixed(4) : n.toFixed(3);
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function applyConfig() {
+  const ca = CONFIG.token.contractAddress;
+  $('tokenSymbol').textContent = CONFIG.token.symbol;
+  $('tokenName').textContent = CONFIG.token.name;
+  $('buyButton').href = CONFIG.links.buy;
+  $('buyButton').innerHTML = $('buyButton').innerHTML.replace(/\$DUST/g, CONFIG.token.symbol);
+  $('linkX').href = CONFIG.links.x;
+  $('linkTelegram').href = CONFIG.links.telegram;
+  $('caValue').textContent = ca.slice(0, 6) + '…' + ca.slice(-4);
+  $('caValue').title = ca;
+  $('chainLabel').textContent = CONFIG.chain.name.toUpperCase();
+  $('footerChain').textContent = `Built on ${CONFIG.chain.name} — Pump.fun`;
+  $('dataMode').style.display = CONFIG.data.endpoint ? 'none' : '';
+  $('liveLabel').textContent = CONFIG.data.endpoint ? 'Live' : 'Demo';
+}
+
+let currentData = DEMO_DATA;
+function applyData(d) {
+  currentData = d;
+  $('priceSol').textContent = shortPrice(d.priceSol);
+  $('priceUsd').textContent = d.priceUsd < 0.01 ? d.priceUsd.toFixed(6) : shortPrice(d.priceUsd);
+  const cp = $('changePill');
+  cp.textContent = (d.changePct >= 0 ? '▲ ' : '▼ ') + Math.abs(d.changePct).toFixed(1) + '%';
+  cp.classList.toggle('down', d.changePct < 0);
+  $('marketCap').textContent = money(d.marketCapUsd);
+  $('volume24h').textContent = money(d.volume24hUsd);
+  $('holders').innerHTML = int(d.holders) + ' <span class="sub">wallets</span>';
+  $('liquidity').textContent = money(d.liquidityUsd);
+  $('progressPct').textContent = d.progress.toFixed(0) + '%';
+  $('progressFill').style.width = d.progress + '%';
+  $('progressNote').textContent = d.progress >= 100 ? 'Target reached at launch' : 'Filling before launch';
+
+  $('holderList').innerHTML = d.topHolders.slice(0, 5).map((h, i) => {
+    const pct = Number(h.pct) || 0;
+    return `<li class="holder"><span class="rank">${String(i + 1).padStart(2, '0')}</span>` +
+      `<span class="holder-main"><span class="holder-addr">${escapeHtml(h.address)}</span>` +
+      `<span class="holder-bar"><i style="width:${Math.min(100, Math.max(4, pct * 9))}%"></i></span></span>` +
+      `<span class="holder-pct">${pct.toFixed(2)}%</span></li>`;
+  }).join('');
+
+  $('activityList').innerHTML = d.recent.slice(0, 4).map((a) =>
+    `<li class="activity-item"><span class="side ${a.side === 'sell' ? 'sell' : 'buy'}">${a.side === 'sell' ? 'SELL' : 'BUY'}</span>` +
+    `<span class="act-main"><span class="act-addr">${escapeHtml(a.address)}</span></span>` +
+    `<span class="act-amt">${escapeHtml(a.amount)}</span>` +
+    `<span class="act-time">${escapeHtml(a.time)}</span></li>`
+  ).join('');
+
+  const density = Math.round(d.activityScore * 100);
+  $('densityLabel').textContent = density + '%';
+  $('densityBars').innerHTML = Array.from({ length: 16 }, (_, i) =>
+    `<i class="${i / 16 < d.activityScore ? 'on' : ''}" style="height:${28 + ((i * 37) % 68)}%"></i>`).join('');
+
+  globe.setActivity(d.activityScore);
+}
+
+async function refresh() {
+  try { applyData(await fetchData()); }
+  catch (err) { console.warn('[$DUST] data refresh failed:', err); }
+}
+
+/* =========================================================================
+   5. STARFIELD
+   ========================================================================= */
+const starCanvas = $('starfield');
+const starCtx = starCanvas.getContext('2d');
+let stars = [], sw = 0, sh = 0, dpr = 1;
+function sizeStars() {
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  sw = window.innerWidth; sh = window.innerHeight;
+  starCanvas.width = Math.round(sw * dpr); starCanvas.height = Math.round(sh * dpr);
+  starCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const count = Math.min(210, Math.round(sw * sh / 8500));
+  stars = Array.from({ length: count }, () => ({
+    x: Math.random() * sw, y: Math.random() * sh,
+    r: Math.random() < .9 ? Math.random() * .9 + .25 : Math.random() * 1.4 + .8,
+    p: Math.random() * Math.PI * 2,
+    s: .3 + Math.random() * .8,
+    warm: Math.random() < .18
+  }));
+}
+function drawStars(t) {
+  starCtx.clearRect(0, 0, sw, sh);
+  for (const st of stars) {
+    const a = .18 + (.5 + .5 * Math.sin(t * .001 * st.s + st.p)) * .5;
+    starCtx.fillStyle = st.warm ? `rgba(227,197,138,${a * .7})` : `rgba(220,231,248,${a * .8})`;
+    starCtx.beginPath(); starCtx.arc(st.x, st.y, st.r, 0, 6.2832); starCtx.fill();
+  }
+}
+
+/* ---------- 5b. GPU dust field (particle-landing style), formed as a globe ----------
+   Port of a particle-landing technique: hashed seed volume, travelling
+   folds, swirl morph, pointer wakes and a two-pass bloom. The target shape,
+   palette and point density are $DUST's, and the glow is pushed brighter. */
+const dustGL = (() => {
+  const canvas = $('dustGL');
+  const wrap = $('globeWrap');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let gl;
+  try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: false, depth: false, stencil: false, powerPreference: 'low-power' }); }
+  catch (e) { gl = null; }
+  const off = { ok: false, setActivity() {}, burst() {} };
+  if (!gl) return off;
+
+  const QUAD = `#version 300 es
+  void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`;
+  const PARTICLE_VS = `#version 300 es
+  precision highp float;
+  in vec3 seed; in vec2 target; in vec3 color;
+  uniform vec2 resolution; uniform vec2 pointer;
+  uniform vec4 forces[12]; uniform float weights[12]; uniform int forceCount;
+  uniform float fieldRadius; uniform float fieldCenter;
+  uniform float time; uniform float morph; uniform float pixelRatio; uniform float energy;
+  out vec3 tint; out float alpha;
+  vec3 spectrum(float t){
+    vec3 cyan=vec3(.545,.804,.827), silver=vec3(.78,.85,.93);
+    vec3 gold=vec3(.89,.77,.54), cream=vec3(.98,.93,.82);
+    return t<.33?mix(cyan,silver,t/.33):t<.66?mix(silver,gold,(t-.33)/.33):mix(gold,cream,(t-.66)/.34);
+  }
+  void main(){
+    float a=seed.x*6.2831853+time*.19;
+    float z=seed.y*2.-1.; float ring=sqrt(max(0.,1.-z*z));
+    float volume=.42+.58*pow(seed.z,.333333);
+    vec3 p=vec3(ring*cos(a),z,ring*sin(a))*volume;
+    float phase=time*.57;
+    float twist=.58*sin(p.y*2.7+phase);
+    p.xz=mat2(cos(twist),-sin(twist),sin(twist),cos(twist))*p.xz;
+    p.x+=.29*sin(p.y*3.1+phase)*cos(p.z*2.2-phase*.63);
+    p.y+=.24*sin(p.z*3.0-phase*.83)*cos(p.x*2.1+phase*.57);
+    p.z+=.22*sin(p.x*2.8+phase*.71);
+    float tilt=.24+time*.11+pointer.x*.04;
+    p.xz=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p.xz;
+    p.xy=mat2(.977,-.213,.213,.977)*p.xy;
+    float perspective=3.4/(3.4-p.z*.6);
+    vec2 start=p.xy*fieldRadius*perspective;
+    vec2 finish=target*fieldRadius*.98;
+    float arc=sin(morph*3.14159265)*(1.-morph);
+    vec2 swirl=vec2(-start.y,start.x)*(.38*arc);
+    vec2 center=vec2(resolution.x*.5,mix(fieldCenter,resolution.y*.5,morph));
+    vec2 position=mix(start,finish,morph)+swirl;
+    vec2 screen=center+vec2(position.x,-position.y);
+    vec2 displacement=vec2(0.); float influence=0.;
+    float reach=min(125.,resolution.x*.24);
+    for(int i=0;i<12;i++){
+      if(i>=forceCount) break;
+      vec2 delta=screen-forces[i].xy;
+      float distance=length(delta), falloff=exp(-dot(delta,delta)/(reach*reach));
+      vec2 outward=delta/max(distance,8.);
+      displacement+=(forces[i].zw+outward*weights[i]*65.)*falloff;
+      influence+=falloff*weights[i];
+    }
+    displacement/=max(1.,influence*.8);
+    displacement*=min(1.,190./max(length(displacement),1.));
+    screen+=displacement*(1.-smoothstep(.12,.9,morph));
+    gl_Position=vec4(screen.x/resolution.x*2.-1.,1.-screen.y/resolution.y*2.,0.,1.);
+    float depth=clamp((p.z+1.)*.5,0.,1.);
+    gl_PointSize=mix((1.5+depth*1.15+seed.z*.75)*perspective,1.7,morph)*pixelRatio*(1.+energy*.45);
+    vec3 base=spectrum(clamp(.48+p.x*.39-p.y*.12,0.,1.));
+    float key=pow(max(dot(normalize(p+vec3(0.,0.,.0001)),normalize(vec3(-.42,.78,.46))),0.),1.6);
+    float r=length(p.xy)*perspective;
+    float limb=smoothstep(.58,.98,r)*(.2+.8*max(dot(p.xy/max(r,.001),vec2(-.35,.94)),0.));
+    float lit=clamp(.5*key+.85*limb,0.,1.);
+    tint=mix(base*(.9+depth*.35),color*.88,morph*.8)*(1.+energy*.16);
+    float shaded=.10+depth*depth*.62;
+    alpha=mix(shaded,.26+depth*.48+.34*lit,morph)*(1.+energy*.3);
+  }`;
+  const PARTICLE_FS = `#version 300 es
+  precision highp float;
+  in vec3 tint; in float alpha; out vec4 outColor;
+  void main(){
+    float r=length(gl_PointCoord-.5);
+    float core=1.-smoothstep(.14,.32,r);
+    float halo=1.-smoothstep(.26,.5,r);
+    float coverage=core*.88+halo*.42;
+    if(coverage<=0.) discard;
+    outColor=vec4(tint*(1.+core*.4),min(1.,alpha*coverage));
+  }`;
+  const BLUR_FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D source; uniform ivec2 axis; uniform vec2 ratio; uniform float weights[7];
+  out vec4 outColor;
+  void main(){
+    ivec2 at=ivec2(gl_FragCoord.xy*ratio);
+    ivec2 size=textureSize(source,0)-1;
+    vec3 sum=texelFetch(source,clamp(at,ivec2(0),size),0).rgb*weights[0];
+    for(int i=1;i<7;i++){
+      sum+=(texelFetch(source,clamp(at+axis*i,ivec2(0),size),0).rgb
+          + texelFetch(source,clamp(at-axis*i,ivec2(0),size),0).rgb)*weights[i];
+    }
+    outColor=vec4(sum,1.);
+  }`;
+  const COMPOSITE_FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D field; uniform sampler2D halo; uniform vec2 size; uniform float glow;
+  out vec4 outColor;
+  void main(){
+    vec4 s=texelFetch(field,ivec2(gl_FragCoord.xy),0);
+    vec3 lit=s.rgb*s.a;
+    vec3 bloom=texture(halo,gl_FragCoord.xy/size).rgb*vec3(1.,.84,.62);
+    vec3 col=lit+bloom*glow*(1.-lit);
+    float a=clamp(max(s.a,max(col.r,max(col.g,col.b))),0.,1.);
+    outColor=vec4(col,a);
+  }`;
+
+  let particleProg, blurProg, compositeProg;
+  const loc = new Map();
+  function u(prog, name) {
+    const key = prog.tag + ':' + name;
+    if (!loc.has(key)) loc.set(key, gl.getUniformLocation(prog, name));
+    return loc.get(key);
+  }
+  function program(vs, fs, tag) {
+    const p = gl.createProgram();
+    [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([type, src]) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) console.warn('[$DUST] shader:', gl.getShaderInfoLog(sh));
+      gl.attachShader(p, sh); gl.deleteShader(sh);
+    });
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'link failed');
+    p.tag = tag;
+    return p;
+  }
+  try {
+    particleProg = program(PARTICLE_VS, PARTICLE_FS, 'p');
+    blurProg = program(QUAD, BLUR_FS, 'b');
+    compositeProg = program(QUAD, COMPOSITE_FS, 'c');
+  } catch (err) { console.warn('[$DUST] WebGL particles unavailable:', err.message); return off; }
+
+  const N = window.innerWidth < 600 ? 10000 : 18000;
+  const hash = (x) => {
+    x = Math.imul(x ^ (x >>> 16), 569420461);
+    x = Math.imul(x ^ (x >>> 15), 1935289751);
+    return ((x ^ (x >>> 15)) >>> 0) / 4294967296;
+  };
+  const PAL = [[.51,.76,.80],[.79,.82,.88],[.94,.79,.49],[1.,.92,.76]];
+  function tone(t) {
+    t = Math.max(0, Math.min(1, t)) * 3;
+    const i = Math.min(2, Math.floor(t)), f = t - i;
+    return [0,1,2].map(k => PAL[i][k] + (PAL[i+1][k] - PAL[i][k]) * f);
+  }
+  const data = new Float32Array(N * 8);
+  for (let i = 0; i < N; i++) {
+    const s1 = hash(i*3+1), s2 = hash(i*3+2), s3 = hash(i*3+3);
+    const r = Math.sqrt(hash(i*3+17)) * .92;
+    const th = hash(i*3+19) * 6.28318530718;
+    const tx = r * Math.cos(th), ty = r * Math.sin(th);
+    const depth = Math.sqrt(Math.max(0, 1 - r*r));
+    const c = tone(.18 + (ty+1)*.22 + depth*.14 + hash(i*3+23)*.1);
+    const o = i*8;
+    data[o]=s1; data[o+1]=s2; data[o+2]=s3;
+    data[o+3]=tx; data[o+4]=ty;
+    data[o+5]=c[0]; data[o+6]=c[1]; data[o+7]=c[2];
+  }
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  [['seed',3,0],['target',2,12],['color',3,20]].forEach(([name,size,offset]) => {
+    const a = gl.getAttribLocation(particleProg, name);
+    gl.enableVertexAttribArray(a);
+    gl.vertexAttribPointer(a, size, gl.FLOAT, false, 32, offset);
+  });
+  gl.bindVertexArray(null);
+
+  const weights = new Float32Array([.19648255,.17392215,.12082938,.06628058,.02838986,.00952254,.00251038]);
+  const forceData = new Float32Array(48), forceWeights = new Float32Array(12);
+  let field = null, halo = null, spare = null, W = 1, H = 1, dpr = 1;
+  let energy = DEMO_DATA.activityScore, targetEnergy = energy, burst = 0;
+  let intro = reduce ? 1 : 0, born = performance.now(), last = performance.now(), clock = 0;
+  let raf = 0, visible = true, pointer = [0, 0], lastPoint = null, strokes = [];
+
+  function target(w, h, filter) {
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    [[gl.TEXTURE_MIN_FILTER, filter], [gl.TEXTURE_MAG_FILTER, filter],
+     [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
+      .forEach(([k,v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fbo, w, h };
+  }
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    W = rect.width; H = rect.height;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    [field, halo, spare].forEach(t => { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } });
+    field = target(canvas.width, canvas.height, gl.NEAREST);
+    const qw = Math.max(1, Math.ceil(canvas.width / 4)), qh = Math.max(1, Math.ceil(canvas.height / 4));
+    halo = target(qw, qh, gl.LINEAR); spare = target(qw, qh, gl.NEAREST);
+    if (reduce) draw(1, 0);
+  }
+  function bindTex(prog, name, unit, tex) {
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.uniform1i(u(prog, name), unit);
+  }
+  function draw(morph, time) {
+    if (!field) return;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, field.fbo);
+    gl.viewport(0, 0, field.w, field.h);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(particleProg);
+    gl.uniform2f(u(particleProg, 'resolution'), W, H);
+    gl.uniform2f(u(particleProg, 'pointer'), pointer[0], pointer[1]);
+    gl.uniform4fv(u(particleProg, 'forces[0]'), forceData);
+    gl.uniform1fv(u(particleProg, 'weights[0]'), forceWeights);
+    gl.uniform1i(u(particleProg, 'forceCount'), 0);
+    let count = 0;
+    for (const s of strokes) {
+      if (count >= 12) break;
+      const age = time - s.born;
+      const fade = Math.min(1, 85 / Math.max(1, Math.hypot(s.dx, s.dy)));
+      const shape = (1 - Math.exp(-age * 35)) * Math.exp(-age * 1.35);
+      const wgt = shape * (s.drag ? 1.5 : 1);
+      if (age < 0 || age > 3.4 || wgt < .001) continue;
+      forceData[count*4] = s.x; forceData[count*4+1] = s.y;
+      forceData[count*4+2] = s.dx * fade * (s.drag ? 3.8 : 2.2) * shape;
+      forceData[count*4+3] = s.dy * fade * (s.drag ? 3.8 : 2.2) * shape;
+      forceWeights[count] = wgt; count++;
+    }
+    gl.uniform1i(u(particleProg, 'forceCount'), count);
+    gl.uniform1f(u(particleProg, 'fieldRadius'), Math.min(H * .405, W * .36));
+    gl.uniform1f(u(particleProg, 'fieldCenter'), H * (W < 600 ? .6 : .5));
+    gl.uniform1f(u(particleProg, 'time'), time);
+    gl.uniform1f(u(particleProg, 'morph'), morph);
+    gl.uniform1f(u(particleProg, 'pixelRatio'), dpr);
+    gl.uniform1f(u(particleProg, 'energy'), energy);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.bindVertexArray(vao);
+    gl.drawArrays(gl.POINTS, 0, N);
+    gl.bindVertexArray(null); gl.disable(gl.BLEND);
+
+    gl.useProgram(blurProg);
+    gl.bindVertexArray(null);
+    gl.uniform1fv(u(blurProg, 'weights[0]'), weights);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, halo.fbo);
+    gl.viewport(0, 0, halo.w, halo.h);
+    gl.uniform2f(u(blurProg, 'ratio'), field.w / halo.w, field.h / halo.h);
+    gl.uniform2i(u(blurProg, 'axis'), 1, 0);
+    bindTex(blurProg, 'source', 0, field.tex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, spare.fbo);
+    gl.viewport(0, 0, spare.w, spare.h);
+    gl.uniform2f(u(blurProg, 'ratio'), halo.w / spare.w, halo.h / spare.h);
+    gl.uniform2i(u(blurProg, 'axis'), 0, 1);
+    bindTex(blurProg, 'source', 0, halo.tex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(compositeProg);
+    gl.uniform2f(u(compositeProg, 'size'), canvas.width, canvas.height);
+    gl.uniform1f(u(compositeProg, 'glow'), 1.9 + energy * .45);
+    bindTex(compositeProg, 'field', 0, field.tex);
+    bindTex(compositeProg, 'halo', 1, spare.tex);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function tick(now) {
+    if (!visible) { last = now; raf = requestAnimationFrame(tick); return; }
+    const dt = Math.min(48, now - last); last = now;
+    clock += dt / 1000;
+    energy += (targetEnergy - energy) * .05;
+    burst *= Math.pow(.958, dt / 16.67);
+    intro = Math.min(1, Math.max(0, (now - born - 250) / 1700));
+    const scrollable = document.body.scrollHeight > window.innerHeight + 24;
+    const scrollMorph = scrollable ? Math.min(1, window.scrollY / (window.innerHeight * .3)) : 0;
+    const base = Math.max(intro, scrollMorph);
+    draw(Math.max(0, base * (1 - burst * .55)), clock);
+    if (strokes.length > 14) strokes = strokes.slice(-14);
+    raf = requestAnimationFrame(tick);
+  }
+  new ResizeObserver(resize).observe(canvas);
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+  wrap.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * 2 - 1, y = (e.clientY - r.top) / r.height * 2 - 1;
+    pointer[0] += (x - pointer[0]) * .1; pointer[1] += (y - pointer[1]) * .1;
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    if (lastPoint) {
+      const dx = px - lastPoint.x, dy = py - lastPoint.y;
+      if (Math.hypot(dx, dy) > 4) strokes.push({ x: lastPoint.x, y: lastPoint.y, dx, dy, born: clock, drag: false });
+    }
+    lastPoint = { x: px, y: py };
+  }, { passive: true });
+  wrap.addEventListener('pointerleave', () => { lastPoint = null; pointer[0] = pointer[1] = 0; });
+  resize();
+  if (!reduce) raf = requestAnimationFrame(tick);
+  return {
+    ok: true,
+    setActivity(v) { targetEnergy = Math.max(0, Math.min(1, Number(v) || 0)); },
+    burst() { burst = 1; strokes.push({ x: W/2, y: H/2, dx: 38, dy: -26, born: clock, drag: true }); if (reduce) draw(1, clock); }
+  };
+})();
+
+/* =========================================================================
+   6. THE DUST GLOBE — glass sphere + drifting particles + inflow from void
+   ========================================================================= */
+const globe = (() => {
+  const canvas = $('globeCanvas');
+  const ctx = canvas.getContext('2d');
+  const wrap = $('globeWrap');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, R = 0, cx = 0, cy = 0, dpr = 1;
+  let rot = 0, energy = DEMO_DATA.activityScore, target = DEMO_DATA.activityScore;
+  let boost = 0, pointerX = 0, pointerY = 0, tiltX = 0, tiltY = 0;
+  let last = performance.now(), visible = true;
+
+  const MAX = 560;
+  const dust = Array.from({ length: MAX }, (_, i) => {
+    const th = Math.random() * Math.PI * 2;
+    let x, y, z;
+    if (i < 150) {
+      // a denser equatorial band gives the globe its slow swirl
+      const r = .48 + Math.random() * .5;
+      x = Math.cos(th) * r; z = Math.sin(th) * r; y = (Math.random() * 2 - 1) * .17;
+    } else {
+      const u = Math.random() * 2 - 1;
+      const r = Math.cbrt(Math.random()) * .97;
+      const s = Math.sqrt(1 - u * u);
+      x = s * Math.cos(th) * r; y = u * r; z = s * Math.sin(th) * r;
+    }
+    return {
+      x, y, z,
+      size: .45 + Math.random() * 1.35,
+      warm: Math.random() < .72,
+      ph: Math.random() * 6.2832,
+      drift: .2 + Math.random() * .8
+    };
+  });
+  const inflow = Array.from({ length: 46 }, () => spawnInflow(true));
+
+  function spawnInflow(initial) {
+    const a = Math.random() * Math.PI * 2;
+    const dist = 1.55 + Math.random() * .85;
+    return {
+      x: Math.cos(a) * dist, y: Math.sin(a) * dist * .72,
+      vx: -Math.cos(a) * (.00035 + Math.random() * .0005),
+      vy: -Math.sin(a) * .72 * (.00035 + Math.random() * .0005),
+      life: initial ? Math.random() : 0,
+      size: .5 + Math.random() * 1.2,
+      warm: Math.random() < .62
+    };
+  }
+
+  function resize() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = rect.width; H = rect.height;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx = W / 2; cy = H / 2; R = Math.min(W, H) * .368;
+    if (reduce) render(performance.now());
+  }
+
+  function setActivity(v) { target = Math.max(0, Math.min(1, Number(v) || 0)); dustGL.setActivity(target); }
+  function shake() { boost = 1; rot += .22; dustGL.burst(); if (reduce) render(performance.now()); }
+  function pointer(nx, ny) { pointerX = nx; pointerY = ny; }
+
+  function project(p, ca, sa, ct, st) {
+    const x1 = p.x * ca - p.z * sa;
+    const z1 = p.x * sa + p.z * ca;
+    const y2 = p.y * ct - z1 * st;
+    const z2 = p.y * st + z1 * ct;
+    return { x: cx + x1 * R, y: cy + y2 * R, z: z2 };
+  }
+
+  function render(now) {
+    if (!W) return;
+    ctx.clearRect(0, 0, W, H);
+    const shakeAmount = boost * boost;
+
+    // outer halo — light bleeding into the void
+    const halo = ctx.createRadialGradient(cx, cy, R * .82, cx, cy, R * 1.52);
+    halo.addColorStop(0, `rgba(196,160,105,${.075 + energy * .05 + shakeAmount * .06})`);
+    halo.addColorStop(.45, 'rgba(139,205,211,.028)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath(); ctx.arc(cx, cy, R * 1.52, 0, 6.2832); ctx.fill();
+
+    // faint orbit line, behind the sphere
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(-.28 + Math.sin(now * .00012) * .05);
+    ctx.strokeStyle = 'rgba(227,197,138,.075)'; ctx.lineWidth = .8;
+    ctx.beginPath(); ctx.ellipse(0, 0, R * 1.42, R * .30, 0, 0, 6.2832); ctx.stroke();
+    ctx.restore();
+
+    const ca = Math.cos(rot), sa = Math.sin(rot);
+    const ct = Math.cos(-.24 + tiltY * .12 + shakeAmount * .04);
+    const st = Math.sin(-.24 + tiltY * .12 + shakeAmount * .04);
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.clip();
+
+    // glass interior: dark, slightly warm at the top-left
+    const body = ctx.createRadialGradient(cx - R * .32, cy - R * .38, R * .04, cx, cy, R * 1.12);
+    body.addColorStop(0, '#242d3c');
+    body.addColorStop(.45, '#111825');
+    body.addColorStop(1, '#05070d');
+    ctx.fillStyle = body;
+    ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // slow internal dust clouds
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) {
+      const a = rot * (i % 2 ? -.35 : .42) + i * 2.1;
+      const bx = cx + Math.cos(a) * R * .42;
+      const by = cy + Math.sin(a * .8) * R * .38;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, R * .62);
+      const tint = i === 1 ? '139,205,211' : '227,197,138';
+      g.addColorStop(0, `rgba(${tint},${.035 + energy * .035})`);
+      g.addColorStop(1, `rgba(${tint},0)`);
+      ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    }
+
+    // dust inside the globe
+    const count = dustGL.ok ? 0 : Math.round(180 + energy * 300 + boost * 90);
+    for (let i = 0; i < count; i++) {
+      const p = dust[i];
+      const jitter = shakeAmount * .06 * Math.sin(now * .02 + p.ph);
+      const q = { x: p.x + jitter, y: p.y + jitter * .6, z: p.z };
+      const s = project(q, ca, sa, ct, st);
+      const depth = (s.z + 1) / 2;
+      const twinkle = .72 + .28 * Math.sin(now * .0014 * p.drift + p.ph);
+      const alpha = (.09 + depth * .68) * twinkle * (.7 + energy * .4);
+      const size = Math.max(.35, p.size * (.6 + depth * .7) * (R / 190));
+      ctx.fillStyle = p.warm
+        ? `rgba(240,212,158,${alpha})`
+        : `rgba(206,225,240,${alpha * .82})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, size, 0, 6.2832); ctx.fill();
+      if (i % 11 === 0 && depth > .55) {
+        ctx.fillStyle = `rgba(255,238,201,${alpha * .13})`;
+        ctx.beginPath(); ctx.arc(s.x, s.y, size * 3.1, 0, 6.2832); ctx.fill();
+      }
+    }
+
+    // brighter specks caught near the glass
+    for (let i = count; i < Math.min(count + (dustGL.ok ? 0 : 16), MAX); i++) {
+      const p = dust[i % MAX];
+      const s = project(p, ca, sa, ct, st);
+      ctx.fillStyle = `rgba(255,240,210,${.05 + energy * .08})`;
+      ctx.beginPath(); ctx.arc(s.x, s.y, .7, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // inner shadow / depth
+    const inner = ctx.createRadialGradient(cx, cy, R * .5, cx, cy, R);
+    inner.addColorStop(0, 'rgba(0,0,0,0)');
+    inner.addColorStop(.78, 'rgba(2,4,9,.13)');
+    inner.addColorStop(1, 'rgba(1,3,7,.78)');
+    ctx.fillStyle = inner; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // subtle reflected light in the lower-right of the glass
+    const bounce = ctx.createRadialGradient(cx + R * .45, cy + R * .52, 0, cx + R * .45, cy + R * .52, R * .82);
+    bounce.addColorStop(0, 'rgba(227,197,138,.07)');
+    bounce.addColorStop(1, 'rgba(227,197,138,0)');
+    ctx.fillStyle = bounce; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    // specular sheen
+    const sheen = ctx.createLinearGradient(cx - R, cy - R, cx + R * .3, cy + R * .4);
+    sheen.addColorStop(0, 'rgba(255,255,255,.115)');
+    sheen.addColorStop(.35, 'rgba(255,255,255,.018)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.beginPath();
+    ctx.ellipse(cx - R * .34, cy - R * .42, R * .46, R * .27, -.65, 0, 6.2832);
+    ctx.fill();
+    ctx.restore();
+
+    // glass rim
+    const rim = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rim.addColorStop(0, 'rgba(255,255,255,.50)');
+    rim.addColorStop(.28, 'rgba(255,255,255,.10)');
+    rim.addColorStop(.62, 'rgba(227,197,138,.10)');
+    rim.addColorStop(1, 'rgba(227,197,138,.36)');
+    ctx.strokeStyle = rim; ctx.lineWidth = 1.25;
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.2832); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.055)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, R + 3.5, 0, 6.2832); ctx.stroke();
+    // lit arcs on the glass edge
+    ctx.lineWidth = 2.1; ctx.strokeStyle = 'rgba(255,248,231,.24)';
+    ctx.beginPath(); ctx.arc(cx, cy, R - 1, Math.PI * 1.04, Math.PI * 1.62); ctx.stroke();
+    ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(227,197,138,.17)';
+    ctx.beginPath(); ctx.arc(cx, cy, R - 1.4, Math.PI * .08, Math.PI * .64); ctx.stroke();
+
+    // particles drifting in from the void
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of inflow) {
+      const r = Math.hypot(p.x, p.y);
+      if (r < 1.03) { Object.assign(p, spawnInflow(false)); continue; }
+      const fade = Math.min(1, (r - 1.02) * 3.4) * (1 - p.life * .35);
+      const x = cx + (p.x + tiltX * .012) * R;
+      const y = cy + (p.y + tiltY * .012) * R;
+      const size = Math.max(.4, p.size * (R / 190));
+      ctx.fillStyle = p.warm
+        ? `rgba(240,212,158,${.30 * fade})`
+        : `rgba(190,220,240,${.24 * fade})`;
+      ctx.beginPath(); ctx.arc(x, y, size, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  function tick(now) {
+    if (!visible) { last = now; requestAnimationFrame(tick); return; }
+    const dt = Math.min(48, now - last); last = now;
+    energy += (target - energy) * .045;
+    boost *= Math.pow(.965, dt / 16.67);
+    rot += (.000065 + energy * .00013 + boost * .00045) * dt;
+    tiltX += (pointerX - tiltX) * .045;
+    tiltY += (pointerY - tiltY) * .045;
+    for (const p of inflow) {
+      const speed = 1 + energy * 1.5 + boost * 2;
+      p.x += p.vx * dt * speed; p.y += p.vy * dt * speed;
+      p.life += dt * .00022;
+      if (p.life > 1) Object.assign(p, spawnInflow(false));
+    }
+    drawStars(now);
+    render(now);
+    requestAnimationFrame(tick);
+  }
+
+  new ResizeObserver(resize).observe(canvas);
+  document.addEventListener('visibilitychange', () => { visible = !document.hidden; last = performance.now(); });
+  window.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    pointer(((e.clientX - r.left) / r.width - .5) * 2, ((e.clientY - r.top) / r.height - .5) * 2);
+  }, { passive: true });
+  resize();
+  if (reduce) { sizeStars(); drawStars(0); render(0); }
+  else requestAnimationFrame(tick);
+
+  return { setActivity, shake };
+})();
+
+/* =========================================================================
+   7. INTERACTIONS
+   ========================================================================= */
+let toastTimer;
+function toast(msg) {
+  const el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+$('copyButton').addEventListener('click', async () => {
+  const ca = CONFIG.token.contractAddress;
+  try {
+    await navigator.clipboard.writeText(ca);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = ca; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+  }
+  toast('Contract address copied');
+});
+
+$('shakeButton').addEventListener('click', () => {
+  globe.shake();
+  const wrap = $('globeWrap');
+  wrap.classList.remove('shaking'); void wrap.offsetWidth; wrap.classList.add('shaking');
+  setTimeout(() => wrap.classList.remove('shaking'), 700);
+  const label = $('shakeLabel');
+  label.textContent = 'Dust stirred';
+  setTimeout(() => { label.textContent = 'Shake the globe'; }, 1600);
+});
+
+$('docsLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  toast('Edit CONFIG.data.endpoint in index.html to go live — see README.md');
+});
+
+applyConfig();
+applyData(DEMO_DATA);
+refresh();
+if (CONFIG.data.endpoint) setInterval(refresh, CONFIG.data.refreshMs);
+
+/* Keep clocks/starfield sized on resize */
+window.addEventListener('resize', sizeStars);
+sizeStars();
+</script>
+</body>
+</html>
