@@ -21,32 +21,98 @@
     --chip:#12201a;
     --line:#22332b;
     --mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace;
+    --display:"Helvetica Neue","Inter","Arial Narrow",system-ui,sans-serif;
   }
   *,*::before,*::after{box-sizing:border-box}
-  html,body{height:100%;margin:0;background:#020a07;overflow:hidden}
-  body{font-family:var(--mono);color:var(--text);font-size:13px;line-height:1.35;
-    letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:#020a07;color:var(--text)}
+  html{scroll-behavior:auto}
+  body{font-family:var(--mono);font-size:13px;line-height:1.35;
+    letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased;
+    overflow-x:hidden;scrollbar-width:none}
+  body::-webkit-scrollbar{display:none}
   button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit}
   button:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
-  #stars{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;background:#020a07}
-  #bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:1;background:transparent}
-  .ui{position:fixed;inset:0;z-index:1;pointer-events:none}
+
+  #scrollSpace{height:520vh;pointer-events:none}
+  #stars,#warp,#bg{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #stars{z-index:0;background:#020a07}
+  #warp{z-index:1}
+  #bg{z-index:2;background:transparent}
+  .frame{position:fixed;inset:14px;border:1px solid rgba(255,255,255,.07);z-index:6;pointer-events:none}
+  .vignette{position:fixed;inset:0;z-index:2;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(1,6,4,.55) 100%)}
+
+  /* ---------- HUD ---------- */
+  .ui{position:fixed;inset:0;z-index:5;pointer-events:none}
   .ui .blend{mix-blend-mode:plus-lighter}
-
-  .brand{position:absolute;top:24px;left:24px;display:flex;gap:14px;align-items:center}
-  .brand-logo{width:40px;height:40px;flex:none;display:block;border-radius:50%;
+  .brand{position:absolute;top:24px;left:24px;display:flex;gap:12px;align-items:center}
+  .brand-logo{width:34px;height:34px;flex:none;display:block;border-radius:50%;
     box-shadow:0 0 18px rgba(80,240,170,.22)}
-  .brand-name{font-size:20px;line-height:1;color:#fff;letter-spacing:.06em}
-  .brand-sub{font-size:11px;color:var(--muted);margin-top:5px;text-transform:none;letter-spacing:.01em}
-  .counter{position:absolute;top:24px;right:24px;width:44px;height:44px;border-radius:50%;
-    border:1px solid var(--line);background:#0a0a0a;display:grid;place-items:center;
-    font-size:14px;color:#fff;mix-blend-mode:plus-lighter}
-  .chain-pill{position:absolute;top:36px;right:78px;font-size:11px;color:var(--muted);mix-blend-mode:plus-lighter}
-  .mobile-actions{display:none;position:absolute;top:84px;left:24px;right:24px;gap:8px;pointer-events:auto}
-  .mobile-actions .btn{min-height:36px;font-size:10px;padding:7px 6px}
+  .brand-name{font-family:var(--display);font-size:19px;font-weight:800;line-height:1;color:#fff;letter-spacing:.02em}
+  .brand-sub{font-size:9px;color:var(--muted);margin-top:5px;letter-spacing:.16em}
+  .hud-right{position:absolute;top:24px;right:24px;display:flex;align-items:center;gap:14px}
+  .chain-pill{font-size:9px;letter-spacing:.18em;color:var(--muted);border:1px solid var(--line);
+    padding:6px 10px;border-radius:99px;background:rgba(2,10,7,.4);backdrop-filter:blur(10px)}
+  .counter{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(2,10,7,.55);display:grid;place-items:center;font-size:12px;color:#fff;
+    backdrop-filter:blur(10px)}
 
-  .tags{position:absolute;top:120px;left:24px;width:320px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;
-    padding:9px;border-radius:22px;
+  .edge-note{position:absolute;left:20px;top:50%;transform:translateY(-50%) rotate(180deg);
+    writing-mode:vertical-rl;font-size:9px;letter-spacing:.24em;color:rgba(217,230,223,.34);white-space:nowrap}
+
+  .rail{position:absolute;right:22px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:16px;pointer-events:auto;transition:opacity .4s}
+  .rail button{position:relative;width:9px;height:9px;padding:0;border-radius:50%;border:0;
+    background:rgba(255,255,255,.24);cursor:pointer;transition:transform .35s,background .35s,box-shadow .35s}
+  .rail button:hover{background:rgba(255,255,255,.55)}
+  .rail button.active{background:#fff;box-shadow:0 0 14px rgba(255,255,255,.85);transform:scale(1.25)}
+  .rail button span{position:absolute;right:20px;top:50%;transform:translateY(-50%);
+    font-size:8px;letter-spacing:.18em;white-space:nowrap;color:#fff;opacity:0;
+    transition:opacity .25s;pointer-events:none}
+  .rail button:hover span,.rail button.active span{opacity:.6}
+
+  .chapter-meta{position:absolute;left:5vw;bottom:4.6vh;display:flex;align-items:center;gap:14px;
+    font-size:9px;letter-spacing:.2em;color:rgba(217,230,223,.55);white-space:nowrap}
+  .chapter-meta b{font-weight:500;color:#fff}
+  .chapter-meta .sep{opacity:.35}
+  .back-top{opacity:0;pointer-events:none;transition:opacity .45s;background:none;border:0;
+    color:var(--accent);font-size:9px;letter-spacing:.2em;cursor:pointer;padding:0;margin-left:auto}
+  body.at-end .back-top{opacity:1;pointer-events:auto}
+
+  .scroll-hint{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);
+    display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px 12px;
+    font-size:9px;letter-spacing:.24em;color:rgba(235,250,243,.62);pointer-events:auto;
+    cursor:pointer;transition:opacity .5s;z-index:8;white-space:nowrap}
+  .scroll-hint .arrow{display:inline-block;animation:bob 1.9s ease-in-out infinite}
+  body.at-end .scroll-hint{opacity:0;pointer-events:none}
+  @keyframes bob{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(4px);opacity:1}}
+
+  /* ---------- Chapters ---------- */
+  .chapters{position:fixed;inset:0;z-index:4;pointer-events:none}
+  .chapter{position:absolute;inset:0;display:flex;align-items:flex-end;gap:5vw;
+    padding:0 6vw 14vh;opacity:0;visibility:hidden;will-change:opacity,transform}
+  .chapter h1{margin:0;flex:1 1 auto;max-width:78vw;font-family:var(--display);
+    font-weight:800;font-size:clamp(40px,6.6vw,104px);line-height:.88;letter-spacing:-.045em;
+    color:#fff;text-transform:uppercase;text-shadow:0 2px 30px rgba(0,0,0,.55)}
+  .chapter h1 .line{display:block;overflow:hidden;padding-bottom:.055em;white-space:nowrap}
+  .chapter h1 .w{display:inline-block;white-space:nowrap}
+  .chapter h1 .l{display:inline-block;transform:translateY(112%) rotate(3deg);opacity:0;
+    transition:transform 1s cubic-bezier(.16,1,.3,1),opacity .55s ease;
+    transition-delay:calc(var(--i) * 20ms);will-change:transform,opacity}
+  .chapter.on h1 .l{transform:none;opacity:1}
+  .chapter .sub{margin:0 0 1.4vh;width:min(270px,26vw);flex:none;
+    font-size:10px;line-height:1.65;letter-spacing:.08em;color:rgba(230,245,238,.62)}
+  .chapter .sub b{color:var(--accent);font-weight:500}
+
+  /* ---------- Final dashboard (appears once the globe has formed) ---------- */
+  .tags,.list,.about,.mobile-actions{opacity:0;visibility:hidden;transform:translateY(12px);
+    transition:opacity .75s ease,transform .8s cubic-bezier(.16,1,.3,1),visibility .75s}
+  body.at-end .tags,body.at-end .list,body.at-end .about,body.at-end .mobile-actions{
+    opacity:1;visibility:visible;transform:none}
+  body.at-end .tags,body.at-end .list,body.at-end .mobile-actions{pointer-events:auto}
+
+  .tags{position:absolute;top:106px;left:24px;width:320px;display:flex;flex-wrap:wrap;gap:6px;
+    pointer-events:none;padding:9px;border-radius:22px;
     background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));
     -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
     border:1px solid rgba(255,255,255,.32);
@@ -62,8 +128,8 @@
   .chip:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.75);filter:brightness(1.18)}
   .chip.active{background:linear-gradient(135deg,rgba(235,255,245,.92),rgba(170,245,205,.7));color:#0a1a12;border-color:#fff}
 
-  .list{position:absolute;top:250px;left:24px;bottom:0;width:320px;overflow-y:auto;
-    padding-bottom:40px;pointer-events:auto;scrollbar-width:none}
+  .list{position:absolute;top:236px;left:24px;bottom:0;width:320px;overflow-y:auto;
+    padding-bottom:40px;pointer-events:none;scrollbar-width:none}
   .list::-webkit-scrollbar{display:none}
   .card{padding:18px 0;border-top:1px solid var(--line)}
   .card:last-child{border-bottom:1px solid var(--line)}
@@ -74,7 +140,7 @@
   .big{font-size:18px;color:#fff;line-height:1.2;letter-spacing:-.01em}
   .change{color:var(--accent)}
   .down{color:#d99c9c}
-  .track{height:2px;background:#2a2a2a;margin:10px 0 7px;overflow:hidden}
+  .track{height:2px;background:#2a3a33;margin:10px 0 7px;overflow:hidden}
   .track i{display:block;height:100%;background:var(--accent);width:68%;transition:width .8s ease}
   .rows{display:grid;gap:5px;font-size:11px}
   .row{display:flex;justify-content:space-between;gap:10px}
@@ -88,32 +154,40 @@
     transition:filter .3s,border-color .3s,transform .3s}
   .btn:hover{filter:brightness(1.22);border-color:rgba(255,255,255,.75);transform:translateY(-2px)}
   .btn.small{min-height:34px;padding:6px 12px;width:auto;border-radius:12px}
-  .spin-dock{position:fixed;right:24px;bottom:24px;z-index:6;pointer-events:auto;padding:7px;border-radius:99px;
+  .spin-dock{position:fixed;right:24px;bottom:24px;z-index:6;pointer-events:none;padding:7px;border-radius:99px;
     background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));
     -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
     border:1px solid rgba(255,255,255,.34);
-    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.4)}
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.4);
+    opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
   .spin-dock .btn{width:auto;min-width:160px;border-radius:99px;padding:11px 18px;
     background:linear-gradient(135deg,rgba(80,240,170,.40),rgba(20,150,100,.30));
     border-color:rgba(255,255,255,.45)}
+  body.at-end .spin-dock{opacity:1;visibility:visible;pointer-events:auto}
+
+  .mobile-actions{display:none;position:absolute;top:84px;left:24px;right:24px;gap:8px;pointer-events:none}
+  .mobile-actions .btn{min-height:36px;font-size:10px;padding:7px 6px}
   .mobile-actions{padding:7px;border-radius:99px;
     background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));
     -webkit-backdrop-filter:blur(24px) saturate(200%);backdrop-filter:blur(24px) saturate(200%);
     border:1px solid rgba(255,255,255,.34);
     box-shadow:inset 0 1px 1px rgba(255,255,255,.55),0 12px 32px rgba(0,0,0,.4)}
 
-  .about{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:380px;
-    mix-blend-mode:normal}
-  .about section+section{margin-top:2.2em}
-  .about h2{font-size:13px;font-weight:400;color:var(--accent);margin:0 0 1em}
-  .about p{font-size:13px;line-height:1.35;margin:0 0 1em;text-align:justify;color:var(--text)}
-  .about .lines{font-size:12px;line-height:1.6;color:var(--muted)}
+  .about{position:absolute;right:24px;top:50%;transform:translateY(-50%);width:350px;
+    mix-blend-mode:normal;pointer-events:none;transition:opacity .75s ease,transform .8s cubic-bezier(.16,1,.3,1)}
+  body.at-end .about{transform:translateY(-50%)}
+  .about section+section{margin-top:1.8em}
+  .about h2{font-size:12px;font-weight:400;color:var(--accent);margin:0 0 .9em;letter-spacing:.12em}
+  .about p{font-size:12px;line-height:1.45;margin:0 0 1em;text-align:left;color:var(--text)}
+  .about .lines{font-size:11px;line-height:1.65;color:var(--muted)}
   .about .lines b{color:var(--text);font-weight:400}
-  .about .lede{font-size:15px;line-height:1.45;color:#fff;text-align:left;margin-bottom:1.2em}
+  .about .lede{font-family:var(--display);font-size:17px;font-weight:600;line-height:1.25;
+    letter-spacing:-.01em;color:#fff;text-transform:none;margin-bottom:1em}
 
   .venom-stage{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
-    width:320px;height:140px;z-index:6;pointer-events:auto;display:flex;
-    align-items:center;justify-content:center;touch-action:pan-y}
+    width:320px;height:140px;z-index:6;pointer-events:none;display:flex;
+    align-items:center;justify-content:center;touch-action:pan-y;
+    opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
   .venom-stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #venomGL{z-index:1} #venomOverlay{z-index:3}
   .buy-fixed{position:relative;z-index:2;pointer-events:auto;height:56px;padding:0 38px;
@@ -124,6 +198,8 @@
   .buy-fixed.goo-fallback{border-radius:9999px;
     background:linear-gradient(180deg,#0d5a3b,#062e21 45%,#1f8f5f);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px rgba(0,0,0,.6)}
+  body.at-end .venom-stage{opacity:1;visibility:visible;pointer-events:auto}
+
   .toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-16px);z-index:20;
     padding:11px 20px;border-radius:99px;font-size:11px;letter-spacing:.06em;color:#fff;
     background:linear-gradient(135deg,rgba(40,52,78,.10),rgba(12,18,32,.08));
@@ -135,29 +211,97 @@
     opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
-  @media(max-width:1100px){ .about{right:24px;width:320px} .chain-pill{display:none} }
+  @media(max-width:1100px){ .about{right:24px;width:300px} .chapter .sub{display:none} }
   @media(max-width:760px){
     .tags,.list{display:none}
-    .mobile-actions{display:flex}
-    .about{left:24px;right:24px;width:auto;top:auto;bottom:100px;transform:none}
-    .about{mix-blend-mode:normal;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.92) 14%,#000 45%);padding-top:38px}
+    .mobile-actions{display:flex;top:58px;padding:4px;width:max-content}
+    .mobile-actions .btn{min-height:30px;padding:5px 12px;font-size:9px}
+    body.at-end .rail{opacity:0;pointer-events:none}
+    .chain-pill,.edge-note{display:none}
+    .frame{inset:8px}
+    .brand-logo{width:28px;height:28px}
+    .brand-name{font-size:16px}
+    .brand-sub{font-size:8px}
+    .hud-right{top:22px;right:18px}
+    .counter{width:34px;height:34px;font-size:11px}
+    .chapter{padding:0 24px 20vh;align-items:flex-end}
+    .chapter h1{max-width:100%;font-size:clamp(38px,11.5vw,64px);line-height:.9}
+    .chapter h1 .line{white-space:normal}
+    .chapter-meta{left:24px;bottom:4.2vh;font-size:8px;gap:10px}
+    .rail{right:14px;gap:14px}
+    .scroll-hint{bottom:96px;font-size:8px}
+    .about{left:24px;right:24px;width:auto;top:auto;bottom:92px;transform:none;max-height:42vh;
+      overflow-y:auto;scrollbar-width:none;
+      background:linear-gradient(180deg,rgba(2,10,7,0),rgba(2,10,7,.94) 16%,#020a07 52%);
+      padding-top:26px}
+    .about::-webkit-scrollbar{display:none}
+    .about section:nth-child(n+3){display:none}
     .about p{text-align:left}
     .about section+section{margin-top:1.2em}
+    .chapter-meta{transition:opacity .45s}
+    body.at-end .chapter-meta{opacity:0;pointer-events:none}
+    .spin-dock{display:none}
+    .venom-stage{width:260px;height:120px;bottom:16px}
   }
-  @media(prefers-reduced-motion:reduce){ *{transition-duration:.001ms!important} }
+  @media(prefers-reduced-motion:reduce){
+    *{transition-duration:.001ms!important;animation-duration:.001ms!important}
+  }
 </style>
 </head>
 <body>
 <canvas id="stars"></canvas>
+<canvas id="warp"></canvas>
 <canvas id="bg"></canvas>
+<div class="vignette"></div>
+<div class="frame"></div>
+<div id="scrollSpace"></div>
+
+<div class="chapters" id="chapters">
+  <section class="chapter" data-ch="0">
+    <h1><span class="line" data-text="EVERYTHING ELSE"></span><span class="line" data-text="IS LOST OR FADED."></span></h1>
+    <p class="sub">A quiet void, one small idea. <b>Somewhere in the dark, dust begins to move.</b></p>
+  </section>
+  <section class="chapter" data-ch="1">
+    <h1><span class="line" data-text="ONLY DUST"></span><span class="line" data-text="REMAINS."></span></h1>
+    <p class="sub">A million tiny lights, drifting. <b>No shape yet — only gravity pulling them close.</b></p>
+  </section>
+  <section class="chapter" data-ch="2">
+    <h1><span class="line" data-text="IT’S SMALL,"></span><span class="line" data-text="BUT IT’S YOURS."></span></h1>
+    <p class="sub">Every speck finds its orbit. <b>What was scattered becomes one small world.</b></p>
+  </section>
+  <section class="chapter" data-ch="3">
+    <h1><span class="line" data-text="APE IT."></span><span class="line" data-text="SEE WHAT IT BECOMES."></span></h1>
+    <p class="sub"><b>$DUST</b> · Dust Globe. Forming in orbit, over Solana.</p>
+  </section>
+</div>
 
 <div class="ui">
   <div class="brand blend">
     <img class="brand-logo" src="logo-globe.png" alt="" />
-    <div><div class="brand-name">$DUST</div><div class="brand-sub">Dust globe · motion log</div></div>
+    <div><div class="brand-name">$DUST</div><div class="brand-sub">DUST GLOBE</div></div>
   </div>
-  <div class="chain-pill">SOLANA</div>
-  <div class="counter">01</div>
+  <div class="hud-right blend">
+    <div class="chain-pill">SOLANA · PUMP.FUN</div>
+    <div class="counter" id="chapterNum">01</div>
+  </div>
+  <div class="edge-note">HOLD YOUR BREATH — WE’RE GOING IN.</div>
+
+  <nav class="rail" id="rail" aria-label="Chapters">
+    <button type="button" data-target="0" class="active" aria-label="Deep Orbit"><span>DEEP ORBIT</span></button>
+    <button type="button" data-target="0.27" aria-label="The Drift"><span>THE DRIFT</span></button>
+    <button type="button" data-target="0.55" aria-label="The Gather"><span>THE GATHER</span></button>
+    <button type="button" data-target="0.94" aria-label="Dust Globe"><span>DUST GLOBE</span></button>
+  </nav>
+
+  <div class="chapter-meta blend">
+    <span><b id="chapterIdx">01</b> / <span id="chapterName">DEEP ORBIT</span></span>
+    <span class="sep">·</span>
+    <span id="readout">DUST GATHER 000.0%</span>
+    <button class="back-top" id="backTop" type="button">↑ BACK TO TOP</button>
+  </div>
+
+  <button class="scroll-hint" id="scrollHint" type="button">SCROLL TO GATHER THE DUST <span class="arrow">↓</span></button>
+
   <div class="mobile-actions">
     <button class="btn" id="copyButtonMobile" type="button">COPY CA</button>
   </div>
@@ -200,7 +344,7 @@
     </div>
   </div>
 
-  <div class="about blend">
+  <div class="about">
     <section>
       <h2>[info]</h2>
       <p class="lede">Everything else is lost or faded.<br>Only dust remains.<br>It’s small, but it’s yours.<br>Ape it. and see what it becomes.</p>
@@ -232,8 +376,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.150.1/build/three.min.js"></script>
 <script>
-/* CONFIG — edit the contract address and the data endpoint here.
-   No links, no socials: only buttons and copyable text. */
+/* CONFIG — edit the contract address and the data endpoint here. */
 const CONFIG = {
   token: { symbol: '$DUST', name: 'Dust Globe',
     // PLACEHOLDER — replace with the real Pump.fun (Solana SPL) mint address.
@@ -280,8 +423,10 @@ async function fetchData() {
 const $ = (id) => document.getElementById(id);
 const money = n => '$' + new Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const smoothstep = (a,b,x) => { const t = clamp01((x-a)/(b-a)); return t*t*(3-2*t); };
 
-/* Milky Way backdrop — painted once, never animated. */
+/* Milky Way backdrop — painted once. */
 const starCanvas = $('stars'), starCtx = starCanvas.getContext('2d');
 function paintStars() {
   const d = Math.min(2, window.devicePixelRatio || 1);
@@ -307,7 +452,7 @@ function paintStars() {
     starCtx.fillStyle=g; starCtx.fillRect(x-r,y-r,r*2,r*2);
   }
   starCtx.restore();
-  const count = innerWidth < 760 ? 2200 : 5200;
+  const count = w < 760 ? 2200 : 5200;
   for (let i=0;i<count;i++) {
     const x=Math.random()*w, y=Math.random()*h;
     const r=Math.random()<.94 ? Math.random()*.55+.2 : Math.random()*1.1+.6;
@@ -324,8 +469,38 @@ function paintStars() {
     starCtx.fillStyle=g; starCtx.beginPath(); starCtx.arc(x,y,r*2.2,0,6.283185307); starCtx.fill();
   }
 }
-paintStars();
-window.addEventListener('resize', paintStars);
+
+/* Warp streaks — scroll-driven starflight overlay. */
+const warpCanvas = $('warp'), warpCtx = warpCanvas.getContext('2d');
+let warpStars = [], warpDpr = 1, warpW = 0, warpH = 0;
+function resizeWarp() {
+  warpDpr = Math.min(1.5, window.devicePixelRatio || 1);
+  warpW = innerWidth; warpH = innerHeight;
+  warpCanvas.width = Math.round(warpW*warpDpr); warpCanvas.height = Math.round(warpH*warpDpr);
+  const n = warpW < 760 ? 140 : 260;
+  warpStars = Array.from({length:n}, () => ({
+    a: Math.random()*6.2831853, r: Math.random(),
+    z: .35+Math.random()*.65, s: .4+Math.random()*.8
+  }));
+}
+function drawWarp(t, intensity) {
+  warpCtx.setTransform(warpDpr,0,0,warpDpr,0,0);
+  warpCtx.clearRect(0,0,warpW,warpH);
+  if (intensity < 0.01) return;
+  const cx = warpW*.5, cy = warpH*.5, R = Math.hypot(warpW,warpH)*.6;
+  warpCtx.lineCap = 'round';
+  for (const s of warpStars) {
+    const ang = s.a + t*(.02 + .02*s.z);
+    const rad = ((s.r + t*(.012 + intensity*.075)*s.z) % 1);
+    const rr = rad*R;
+    const x1 = cx + Math.cos(ang)*rr, y1 = cy + Math.sin(ang)*rr;
+    const len = 1.5 + intensity*95*s.z*(.25+rad);
+    const x0 = cx + Math.cos(ang)*(rr-len), y0 = cy + Math.sin(ang)*(rr-len);
+    warpCtx.strokeStyle = `rgba(206,255,235,${(.06 + intensity*.42)*s.s})`;
+    warpCtx.lineWidth = s.z*1.25;
+    warpCtx.beginPath(); warpCtx.moveTo(x0,y0); warpCtx.lineTo(x1,y1); warpCtx.stroke();
+  }
+}
 
 function applyData(d) {
   $('priceSol').textContent = d.priceSol < .001 ? d.priceSol.toFixed(8) : d.priceSol.toFixed(4);
@@ -349,14 +524,14 @@ function applyData(d) {
 }
 async function refresh() { try { applyData(await fetchData()); } catch (e) { console.warn('[$DUST]', e); } }
 
-/* IRIDESCENT MOON GLOBE — a fixed point cloud with crater bowls, bright
-   rims, mottled maria and pastel lavender/cyan/pink light. No simulation. */
+/* DUST GLOBE — 100k particles that begin as a scattered spiral of dust and
+   gather, as you scroll, into one dense sphere. */
 const dustGPU = (() => {
-  if (!window.THREE) { console.warn('[$DUST] three.js unavailable'); return { setActivity(){}, burst(){} }; }
+  if (!window.THREE) { console.warn('[$DUST] three.js unavailable'); return { setActivity(){}, setProgress(){}, burst(){} }; }
   const canvas = $('bg');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias:false, alpha:true, powerPreference:'low-power' }); }
-  catch (e) { console.warn('[$DUST] WebGL unavailable', e); return { setActivity(){}, burst(){} }; }
+  catch (e) { console.warn('[$DUST] WebGL unavailable', e); return { setActivity(){}, setProgress(){}, burst(){} }; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.setClearColor(0x000000, 0);
@@ -367,7 +542,7 @@ const dustGPU = (() => {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, innerWidth/innerHeight, .1, 1000);
-  camera.position.set(-.45, 0, 5.6);
+  camera.position.set(-.45, 0, 7.6);
   camera.lookAt(0,0,0);
   const group = new THREE.Group();
   group.position.set(IS_MOBILE ? 0 : .05, IS_MOBILE ? .75 : .1, -1);
@@ -376,7 +551,7 @@ const dustGPU = (() => {
   group.scale.set(S, S, S);
   scene.add(group);
 
-  // Painted galaxy-moon surface: sweeping blue/pink/orange bands, craters, sparkles.
+  // Painted emerald surface texture (used once particles have gathered).
   const surface = document.createElement('canvas');
   surface.width = 1024; surface.height = 512;
   const sc = surface.getContext('2d');
@@ -445,9 +620,8 @@ const dustGPU = (() => {
   sc.fillStyle=key; sc.fillRect(0,0,1024,512);
   const texData = sc.getImageData(0,0,1024,512).data;
 
-  const pos = new Float32Array(N*3), col = new Float32Array(N*3), siz = new Float32Array(N), rnd = new Float32Array(N);
-  const mix = (a,b,t) => a.map((v,i) => v + (b[i]-v)*t);
-  // A field of craters on the sphere: bright rims, darker bowls.
+  const pos = new Float32Array(N*3), cloud = new Float32Array(N*3), cseed = new Float32Array(N);
+  const col = new Float32Array(N*3), siz = new Float32Array(N), rnd = new Float32Array(N);
   const craters = Array.from({ length: 80 }, () => {
     const z = Math.random()*2-1, t = Math.random()*6.283185307;
     const r = Math.sqrt(Math.max(0,1-z*z));
@@ -469,11 +643,8 @@ const dustGPU = (() => {
     }
     const bowl = nearest < 1 ? 1 - nearest*nearest : 0;
     const rim = Math.exp(-Math.pow((nearest-.93)/.15, 2));
-    const radius = 1;
-    x *= radius; y *= radius;
-    const pz = z * radius;
+    const pz = z;
 
-    // Sample the painted moon texture at this point's longitude/latitude.
     const u = ((lon/6.283185307) % 1 + 1) % 1;
     const vv = (1 - z) * .5;
     const tx = Math.min(1023, Math.max(0, (u*1023)|0));
@@ -491,45 +662,69 @@ const dustGPU = (() => {
     pos[j]=x*1.006; pos[j+1]=y*1.006; pos[j+2]=pz*1.006;
     col[j]=c[0]; col[j+1]=c[1]; col[j+2]=c[2];
     siz[i]=s; rnd[i]=Math.random();
+
+    // Scattered dust-cloud start position: loose spiral arms around the origin.
+    const arm = (i % 3) * 2.094395 + Math.pow(Math.random(), .8)*4.4;
+    const cr = 1.3 + Math.pow(Math.random(), .78)*3.1;
+    const ca = arm + cr*.95 + (Math.random()-.5)*1.3;
+    cloud[j] = Math.cos(ca)*cr;
+    cloud[j+1] = (Math.random()-.5)*(.8 + cr*.32);
+    cloud[j+2] = Math.sin(ca)*cr;
+    cseed[i] = Math.random();
   }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  geo.setAttribute('aCloud', new THREE.BufferAttribute(cloud,3));
+  geo.setAttribute('aSeed', new THREE.BufferAttribute(cseed,1));
   geo.setAttribute('aColor', new THREE.BufferAttribute(col,3));
   geo.setAttribute('aSize', new THREE.BufferAttribute(siz,1));
   geo.setAttribute('aRnd', new THREE.BufferAttribute(rnd,1));
   const mat = new THREE.ShaderMaterial({
-    uniforms:{ uDpr:{value:renderer.getPixelRatio()}, uTime:{value:0}, uEnergy:{value:.62} },
+    uniforms:{ uDpr:{value:renderer.getPixelRatio()}, uTime:{value:0}, uEnergy:{value:.62}, uProgress:{value:0} },
     transparent:true, blending:THREE.NormalBlending, depthTest:false, depthWrite:false,
     vertexShader: `
-      attribute vec3 aColor; attribute float aSize; attribute float aRnd;
-      uniform float uDpr,uTime,uEnergy;
-      varying vec3 vColor;
+      attribute vec3 aColor; attribute vec3 aCloud;
+      attribute float aSize; attribute float aRnd; attribute float aSeed;
+      uniform float uDpr,uTime,uEnergy,uProgress;
+      varying vec3 vColor; varying float vGather;
       void main(){
-        vec4 mv=modelViewMatrix*vec4(position,1.);
+        float g = clamp(uProgress*1.5 - aSeed*.5, 0., 1.);
+        g = g*g*(3.-2.*g);
+        float spin = (1.-g)*(1.35 + uTime*.035) + aSeed*3.14159;
+        float cs = cos(spin), sn = sin(spin);
+        vec3 cl = aCloud;
+        cl.x += sin(uTime*.22 + aSeed*31.)*.10*(1.-g);
+        cl.y += cos(uTime*.18 + aSeed*17.)*.09*(1.-g);
+        vec3 c2 = vec3(cl.x*cs - cl.z*sn, cl.y, cl.x*sn + cl.z*cs);
+        vec3 p3 = mix(c2, position, g);
+        vec4 mv=modelViewMatrix*vec4(p3,1.);
         gl_Position=projectionMatrix*mv;
         float dist=max(.1,-mv.z);
         float twinkle=1.+.12*sin(uTime*1.6+aRnd*40.);
-        gl_PointSize=aSize*uDpr*(1000./dist)*.0055*twinkle*(1.+uEnergy*.12);
+        float td=sin(g*3.14159);
+        gl_PointSize=aSize*uDpr*(1000./dist)*mix(.0052,.0055,g)*(1.+td*.45)*twinkle*(1.+uEnergy*.12);
         vColor=aColor;
+        vGather=g;
       }`,
     fragmentShader: `
       precision highp float;
-      varying vec3 vColor;
+      varying vec3 vColor; varying float vGather;
       void main(){
         vec2 q=gl_PointCoord-.5;
         float r=dot(q,q);
         if(r>.25) discard;
         float core=1.-smoothstep(.0,.13,r);
         float glow=1.-smoothstep(.08,.25,r);
-        gl_FragColor=vec4(vColor*(core*1.2+glow*.4),core*.55+glow*.2);
+        float a = (core*.55+glow*.2) * mix(.62, 1.0, vGather);
+        gl_FragColor=vec4(vColor*(core*1.2+glow*.4), a);
       }`
   });
   const points = new THREE.Points(geo, mat);
   points.frustumCulled = false;
   group.add(points);
 
-  // Glowing dust streaming in from deep space and gathering into the globe.
+  // Fine dust streaming in from deep space once the globe is nearly formed.
   const IN = IS_MOBILE ? 320 : 800;
   const igeo = new THREE.BufferGeometry();
   const idummy = new Float32Array(IN*3), iseed = new Float32Array(IN*4);
@@ -540,10 +735,10 @@ const dustGPU = (() => {
   igeo.setAttribute('position', new THREE.BufferAttribute(idummy,3));
   igeo.setAttribute('aSeed', new THREE.BufferAttribute(iseed,4));
   const inMat = new THREE.ShaderMaterial({
-    uniforms:{ uTime:{value:0}, uDpr:{value:renderer.getPixelRatio()}, uEnergy:{value:.62} },
+    uniforms:{ uTime:{value:0}, uDpr:{value:renderer.getPixelRatio()}, uEnergy:{value:.62}, uGather:{value:0} },
     transparent:true, blending:THREE.AdditiveBlending, depthTest:false, depthWrite:false,
     vertexShader: `
-      attribute vec4 aSeed; uniform float uTime,uDpr,uEnergy; varying float vA;
+      attribute vec4 aSeed; uniform float uTime,uDpr,uEnergy,uGather; varying float vA;
       void main(){
         float t=fract(aSeed.x+uTime*(.03+.02*aSeed.y)*(1.+uEnergy*.4));
         float rad=mix(2.7,.92,pow(t,1.45));
@@ -554,7 +749,7 @@ const dustGPU = (() => {
         gl_Position=projectionMatrix*mv;
         float dist=max(.1,-mv.z);
         gl_PointSize=(1.6+2.6*aSeed.y)*uDpr*(1000./dist)*.006*(1.-t*.25);
-        vA=smoothstep(0.,.14,t)*(1.-smoothstep(.78,1.,t));
+        vA=smoothstep(0.,.14,t)*(1.-smoothstep(.78,1.,t))*uGather;
       }`,
     fragmentShader: `
       precision highp float; varying float vA;
@@ -573,6 +768,7 @@ const dustGPU = (() => {
   scene.add(inflow);
 
   let energy = DEMO_DATA.activityScore, targetEnergy = energy;
+  let targetProgress = 0, progress = 0, spin = 0;
   let raf = 0, lastDraw = 0, visible = true, boost = 0;
   function frame(now) {
     raf = requestAnimationFrame(frame);
@@ -581,12 +777,20 @@ const dustGPU = (() => {
     const dt = Math.min(.05, (now - (lastDraw || now - 33))/1000);
     lastDraw = now;
     energy += (targetEnergy-energy)*.06;
+    progress += (reduce ? 1 : .1) * (targetProgress-progress);
+    const p = progress;
+    const e = p*p*(3-2*p);
     boost *= Math.pow(.965, dt*60);
+    spin += (.0016 + boost*.01)*Math.min(2, dt*60);
     mat.uniforms.uEnergy.value = energy;
+    mat.uniforms.uProgress.value = p;
     mat.uniforms.uTime.value += dt;
     inMat.uniforms.uEnergy.value = energy;
+    inMat.uniforms.uGather.value = smoothstep(.52,.9,p);
     inMat.uniforms.uTime.value = mat.uniforms.uTime.value;
-    group.rotation.y += (.0016 + boost*.01)*Math.min(2, dt*60);
+    camera.position.z = 7.6 - 2.0*e;
+    camera.lookAt(0,0,0);
+    group.rotation.y = .42 + (1-e)*1.6 + spin;
     renderer.setRenderTarget(null);
     renderer.clear();
     renderer.render(scene, camera);
@@ -602,11 +806,117 @@ const dustGPU = (() => {
   if (!reduce) raf = requestAnimationFrame(frame);
   return {
     setActivity(v){ targetEnergy = Math.max(0, Math.min(1, Number(v)||0)); },
+    setProgress(v){ targetProgress = clamp01(Number(v)||0); },
     burst(){ boost = 1; }
   };
 })();
 
-/* Buttons only — no links anywhere in the page. */
+/* ---------- Scroll story ---------- */
+const CH = [
+  { idx:'01', name:'DEEP ORBIT' },
+  { idx:'02', name:'THE DRIFT' },
+  { idx:'03', name:'THE GATHER' },
+  { idx:'04', name:'DUST GLOBE' }
+];
+const chapterEls = [...document.querySelectorAll('.chapter')];
+const railBtns = [...document.querySelectorAll('.rail button')];
+
+/* Letter-by-letter splitting for the headlines. */
+chapterEls.forEach(ch => {
+  let n = 0;
+  ch.querySelectorAll('.line').forEach(line => {
+    const text = line.dataset.text || '';
+    line.textContent = '';
+    text.split(' ').forEach((word, wi, arr) => {
+      if (wi) line.appendChild(document.createTextNode(' '));
+      const w = document.createElement('span');
+      w.className = 'w';
+      for (const c of word) {
+        const s = document.createElement('span');
+        s.className = 'l';
+        s.style.setProperty('--i', n++);
+        s.textContent = c;
+        w.appendChild(s);
+      }
+      line.appendChild(w);
+    });
+  });
+});
+
+function maxScroll(){ return Math.max(1, document.documentElement.scrollHeight - innerHeight); }
+let targetP = 0, currentP = -1, activeCh = -1;
+function readScroll(){ targetP = clamp01(scrollY / maxScroll()); }
+
+function chapterAlpha(i, p) {
+  if (i === 0) return 1 - smoothstep(.165, .245, p);
+  if (i === 3) return smoothstep(.752, .795, p) * (1 - smoothstep(.85, .915, p));
+  const a = smoothstep(i*.25 - .01, i*.25 + .035, p);
+  const b = 1 - smoothstep((i+1)*.25 - .045, (i+1)*.25 - .005, p);
+  return a * b;
+}
+
+function updateStory(p, t) {
+  const atEnd = p > .875;
+  document.body.classList.toggle('at-end', atEnd);
+
+  const idx = Math.min(3, Math.floor(p * 4));
+  const local = clamp01(p * 4 - idx);
+  const active = idx;
+
+  chapterEls.forEach((ch, i) => {
+    const a = reduceMotion ? (i === idx ? 1 : 0) : chapterAlpha(i, p);
+    ch.style.opacity = a.toFixed(3);
+    ch.style.visibility = a > .012 ? 'visible' : 'hidden';
+    ch.style.transform = `translate3d(0,${((local - .5) * -16).toFixed(1)}px,0)`;
+    ch.classList.toggle('on', a > .42 && i === idx);
+  });
+
+  if (active !== activeCh) {
+    activeCh = active;
+    $('chapterNum').textContent = CH[active].idx;
+    $('chapterIdx').textContent = CH[active].idx;
+    $('chapterName').textContent = CH[active].name;
+    railBtns.forEach((b, i) => b.classList.toggle('active', i === active));
+  }
+
+  const pct = clamp01(p);
+  $('readout').textContent = atEnd
+    ? 'GLOBE FORMED · 100%'
+    : `DUST GATHER ${(pct * 100).toFixed(1).padStart(5, '0')}%`;
+
+  dustGPU.setProgress(p);
+  drawWarp(t, Math.pow(Math.sin(Math.PI * pct), 1.5) * 1.05);
+  currentP = p;
+}
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lastStory = 0;
+function storyFrame(now) {
+  requestAnimationFrame(storyFrame);
+  if (now - lastStory < 30) return;
+  lastStory = now;
+  const speed = reduceMotion ? 1 : .13;
+  if (currentP < 0) currentP = targetP;
+  currentP += (targetP - currentP) * speed;
+  if (Math.abs(targetP - currentP) < .0002) currentP = targetP;
+  updateStory(currentP, now / 1000);
+}
+
+/* Navigation */
+$('scrollHint').addEventListener('click', () => {
+  window.scrollTo({ top: maxScroll() * .94, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+$('backTop').addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+});
+railBtns.forEach(b => b.addEventListener('click', () => {
+  window.scrollTo({ top: maxScroll() * Number(b.dataset.target || 0), behavior: reduceMotion ? 'auto' : 'smooth' });
+}));
+window.addEventListener('scroll', readScroll, { passive: true });
+window.addEventListener('resize', () => { paintStars(); resizeWarp(); readScroll(); });
+
+/* Buttons and data */
 let toastTimer;
 function toast(msg){ const el=$('toast'); el.textContent=msg; el.classList.add('show');
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2200); }
@@ -625,12 +935,19 @@ function buy(){ toast('BUY $DUST · PUMP.FUN / SOLANA');
   if (CONFIG.links && CONFIG.links.buy) window.open(CONFIG.links.buy, '_blank', 'noopener'); }
 ['copyButton','copyButtonMobile'].forEach(id => $(id).addEventListener('click', copyCA));
 ['shakeButton'].forEach(id => $(id).addEventListener('click', spin));
-/* Click is handled by the goo button's own listener in venom.js. */
 
+paintStars();
+resizeWarp();
+readScroll();
 applyData(DEMO_DATA);
 refresh();
 if (CONFIG.data.endpoint) setInterval(refresh, CONFIG.data.refreshMs);
 $('caValue').title = CONFIG.token.contractAddress;
+
+/* Initial state: first chapter revealed. */
+currentP = targetP;
+updateStory(currentP, 0);
+requestAnimationFrame(storyFrame);
 </script>
 <script src="smoke.js"></script>
 <script src="venom.js"></script>
